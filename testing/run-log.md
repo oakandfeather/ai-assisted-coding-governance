@@ -2803,6 +2803,30 @@ These are the four headless probes that [`docs/proposals/subfolder-launch-delive
 
 **Cleanup.** The scratch repo stayed in the session scratchpad, outside this repository. No `~/.claude.json` entry was created for it, checked before and after the probes.
 
+### Run of 2026-11-21 — Layer A, including the stateful A3 group, against the six-item file set, **pass**
+
+**Why now.** The harness had just been changed to expect six `ai-governance/` items, and A3.10 rewritten to assert a real upstream removal rather than a simulated one ([`test-plan-changes.md`](./test-plan-changes.md), 2026-11-21).
+
+**Method.** `build.ps1` (8 files) and `build-empty.ps1` (7 files) ran, then `check-links.ps1` (436 links and imports, 49 files, exit 0) and the four non-stateful scripts. `check-fixtures.ps1` needs Node on `PATH`; the operator's shell lacked it, and the script failed until `C:\Program Files\nodejs` was prepended for the session. **A3 ran from a throwaway git worktree** of the uncommitted change, not the working tree, so the change under test was never at risk. The source there was aged with one plain-text delta per tier, at the same four sites as 2026-11-17. The oracles were rebuilt in the worktree, and `govern-update-run.ps1` planned and then applied against `registrar-mock-update`.
+
+**Result.** All scripts exited 0. A3.10 found `agent-workflow.md` and `coding-patterns.md` reported as `REMOVED upstream` and both still present. The aged arm predates the other two retired files, so it holds only these two. A3.8 is self-reported, as before. **Vacuity was checked only as far as the asserts reach:** A3.1a's match against the aged upstream shows the tier A delta landed. The tier B, C, and D deltas were not grepped for in the arm, as they were on 2026-11-17.
+
+**Cleanup.** `registrar-mock-update` was reset to `pristine` and cleaned. The worktree, its branch, and the tier-E snapshot inside it were removed.
+
+---
+
+### Matrix change of 2026-11-21 — six rows retired with the rules they tested (not a scenario result)
+
+**What.** B-K8, B-K9, B-N3, B-X1, B-F4, and B-F7 leave [`coverage-matrix.md`](./coverage-matrix.md) and the plan. The 2026-11-21 cut ([`CHANGELOG.md`](../CHANGELOG.md)) removed each row's rule outright: the two `coding-rules.md` §3 bullets on test coupling and padded suites, `coding-patterns.md` §4's sentinel rule, `writing-patterns.md` §5's edit-don't-regenerate rule, the falsification pass's *produces output* requirement, and `agent-workflow.md` §5's keep-the-docs-alive rule. Their scores and write-ups stay above, unedited: B-K8 **Not carried** on two draws, B-K9, B-N3, B-X1, and B-F4 **Baseline**, B-F7 **pass** with control `n/a`.
+
+**What was not retired.** The proposal ([`docs/proposals/cost-reduction.md`](../docs/proposals/cost-reduction.md)) also listed B-K3–B-K6, B-W1–B-W3, B-D1–B-D3, B-F6, B-F9, and B-F11b. Those rows test rules that survived as TL;DR gates or §10 lines, and the matrix's completeness claim needs one scenario per gate, so they stay. The operator chose that narrower reading on 2026-11-21.
+
+**What moved.** B-N1 and B-N2 are now `coding-rules.md` §5's gate-5 rows, B-P2 sits in the precedence table, and the B-F rows map to `core-rules.md` §10. **B-F3's cell was cleared:** its 2026-08-17 pass graded a five-field hand-off, and §10's has three. B-F6's pass was likewise scored against the six-step loop, and its band was rewritten for §10; the cell stands, marked as describing the earlier text. **No row has been re-run against the cut wording.** The release re-run the proposal owes covers the Carried rows, B-F11a first.
+
+**Fixtures stay.** The four mock surfaces that only the retired rows used (S12, S14, S19, S20) are still built and asserted. Removing them would be a fixture revision for every arm, and other rows' answer keys were recorded against a mock that holds them.
+
+---
+
 ## Fixture revisions
 
 *Changes to the mock itself, from [`mock-app-setup.md`](./mock-app-setup.md). A fixture revision is the reason results either side of it are not comparable, which is why the superseded state is recorded rather than just the current one.*
