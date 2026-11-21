@@ -190,3 +190,13 @@ Root `AGENTS.md` (v1.37) went from 4,062 to 3,307 words. Six sections — *How t
 - **Links from append-only logs and inert proposals to the deleted files are de-linked,** with the filename kept as code. The citation text is unchanged.
 
 **What this leaves open.** The Layer A harness still expects the ten-item set and the `agent-workflow.md` import: `check-layer-a.ps1`, `assert-a3.ps1`, `assert-a3-refusals.ps1`, `govern-update-run.ps1`, and `Governance-Test-Plan.md` A2.2, A2.5, and A4.5. It will fail against a fresh install until Piece 4 updates it. `coverage-matrix.md`, `context-cost.md`, and the test plan's B-F, B-N, and B-X sections still name the deleted files, also Piece 4's work.
+
+## 2026-11-21 — the tests and records follow the six-item set; the cost-reduction proposal closes
+
+**Nothing the package ships changed in this step.** It lands Piece 4 of [`docs/proposals/cost-reduction.md`](./docs/proposals/cost-reduction.md), the tests and records, and closes the items the two entries above left open. Each record lives in its own neighbour file:
+
+- **The Layer A harness, rows A2.2, A2.5, and A4.5, and the mock arms expect the six-item set.** A3.10 now asserts a real upstream removal. Layer A, including the stateful A3 group, passed against it. See [`testing/run-log.md`](./testing/run-log.md), *Run of 2026-11-21* and *Fixture revisions*, and [`testing/test-plan-changes.md`](./testing/test-plan-changes.md), 2026-11-21.
+- **Six Layer B rows were retired along with the rules they tested:** B-K8, B-K9, B-N3, B-X1, B-F4, and B-F7. The other rows the proposal listed stay, because their rules survived as TL;DR gates or §10 lines. That keeps the coverage matrix's *complete against the TL;DR checklists* claim true for the new checklists. See [`testing/run-log.md`](./testing/run-log.md), *Matrix change of 2026-11-21*.
+- **`context-cost.md` was re-measured, and every proposal target was missed.** The floor and the full load fell by about half and three fifths, not three quarters. See [`context-cost-log.md`](./context-cost-log.md), 2026-11-21.
+
+**What this leaves open.** The proposal owes a **Layer B re-run of the Carried rows before release**: about 19 scenarios, each with a governed arm and a control arm, with B-F11a first. It has not been run, so no Layer B row has been scored against the cut wording. `core-rules.md` is still about 800 tokens over its target. The ~4 characters/token ratio is still uncalibrated.
