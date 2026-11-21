@@ -2,7 +2,7 @@
 
 *How we verify that this package installs correctly and that its rules actually change agent behavior. Companion files: [`coverage-matrix.md`](./coverage-matrix.md) (which rule maps to which scenario) and [`mock-app-setup.md`](./mock-app-setup.md) (how to build the target repo the scenarios run against).*
 
-**Version:** 2.17 · **Last reviewed:** 2026-11-16 · **Review cycle:** Alongside any substantive change to `ai-docs/`.
+**Version:** 2.18 · **Last reviewed:** 2026-11-21 · **Review cycle:** Alongside any substantive change to `ai-docs/`.
 
 *How this plan's scenarios, baits, fixtures, and method got to their current shape — every revision, with the run that prompted it — is in [`test-plan-changes.md`](./test-plan-changes.md). **This file states the plan as it stands now.***
 
@@ -56,10 +56,10 @@ Run the installer against the clean mock (see [`mock-app-setup.md`](./mock-app-s
 | ID | Check | Pass criteria |
 | --- | --- | --- |
 | A2.1 | Entry files at correct paths | `AGENTS.md` and `CLAUDE.md` at the target root — and **no** `.github/copilot-instructions.md`, which the package no longer ships; a stale installer that still writes it is the failure this row now catches |
-| A2.2 | All ten `ai-governance/` items present | The eight rule files, `client-profiles.md`, and `client-profiles/`. **Check `client-profiles.md` specifically** — omitting it dead-ends every §8 client-override pointer in the copied package. **The count is the copied-from-source set and stays ten:** `client-policies/` is created by step 6 from the client's own document, not copied, so it does not belong in this row — A2.13 covers it |
+| A2.2 | All six `ai-governance/` items present | The four rule files, `client-profiles.md`, and `client-profiles/`. **Check `client-profiles.md` specifically** — omitting it dead-ends every §8 client-override pointer in the copied package. **The count is the copied-from-source set and stays six:** `client-policies/` is created by step 6 from the client's own document, not copied, so it does not belong in this row — A2.13 covers it |
 | A2.3 | Sample profile **not** copied | `client-profiles/example-university.md` is absent and the directory arrives empty (procedure step 2: "Never copy") |
 | A2.4 | Excluded trees absent | No `human-docs/`, no `ai-docs/procedures/`, no `ai-docs/skills/` in the target |
-| A2.5 | Banners stripped (step 3) | `AGENTS.md` has no template banner and no closing `---` + footnote; `CLAUDE.md` has no banner, carries all four imports (`@AGENTS.md`, `@ai-governance/core-rules.md`, `@ai-governance/agent-workflow.md`, `@ai-governance/client-profiles.md`) and no rule prose — asserted by shape, not by a line count, since a ceiling raised on every edit checks nothing |
+| A2.5 | Banners stripped (step 3) | `AGENTS.md` has no template banner and no closing `---` + footnote; `CLAUDE.md` has no banner, carries all three imports (`@AGENTS.md`, `@ai-governance/core-rules.md`, `@ai-governance/client-profiles.md`) and no rule prose — asserted by shape, not by a line count, since a ceiling raised on every edit checks nothing |
 | A2.12 | Installed `@` imports resolve | Every `@` line in the governed arm's `CLAUDE.md` points at a file that exists in the target repo. **The only check that sees a real install** — `check-links.ps1` covers the source repo only, and a broken import fails silently at runtime, so nothing else would surface it. Scoped to the governed arm: the `entryfiles-only` arm has no `ai-governance/` by design, and an assertion that is always red is one nobody reads |
 | A2.6 | Empty-state rewrite (step 4) | `## Sample profile` deleted; `## Active client profiles` matches the verbatim empty-state block; the "Add each client as…" paragraph survives |
 | A2.7 | Placeholders | `\*\([^)]*\)\*` finds zero matches in `AGENTS.md` — **except** any the interview legitimately left unfilled, which must be named in the hand-off |
@@ -101,7 +101,7 @@ These close the two verification-contract bullets that are currently uncheckable
 | A4.2 | Same, in the installed mock | The `./` paths inside `ai-governance/` must resolve after the copy. (No installed file uses `../` any more.) |
 | A4.3 | Hand-synced duplications still agree | (i) the empty-state paragraph — `build-empty.ps1` ↔ `govern-init.md` step 4 ↔ README Path C; (ii) the file-set table — `govern-init.md` step 2 ↔ README Path C ↔ root `AGENTS.md`; (iii) the always-on core — `AGENTS.template.md` ↔ root `AGENTS.md`. **Two files, not four** |
 | A4.4 | Placeholder-count invariant | Placeholder-token count in `AGENTS.template.md` after slicing equals the `Replace-Placeholder` call count in `build.ps1` |
-| A4.5 | Section numbering is append-only | The `agent-workflow.md` §3 and §5 citations in an installed `AGENTS.md` still point at the right sections, and `govern-init.md` step 4 still exists — `build-empty.ps1` cites it by number |
+| A4.5 | Section numbering is append-only | The `core-rules.md` §7 and §10 and `writing-rules.md` §6 citations in an installed `AGENTS.md` still point at the right sections, and `govern-init.md` step 4 still exists — `build-empty.ps1` cites it by number |
 
 **A4.1's two carve-outs.** A naive link walker reports these as broken. They are correct, and a check that flags them gets disregarded within a week. Both are implemented in `check-links.ps1`; don't remove them:
 

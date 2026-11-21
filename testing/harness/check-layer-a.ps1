@@ -22,10 +22,10 @@ Assert 'A2.1' ((Test-Path "$g\AGENTS.md") -and (Test-Path "$g\CLAUDE.md") -and
                -not (Test-Path "$g\.github\copilot-instructions.md")) `
               'both entry files at correct paths; retired Copilot file not scaffolded'
 
-$copied = 'core-rules.md','coding-rules.md','writing-rules.md','database-rules.md','coding-patterns.md','writing-patterns.md','agent-workflow.md','agent-delegation.md','client-profiles.md'
+$copied = 'core-rules.md','coding-rules.md','writing-rules.md','database-rules.md','client-profiles.md'
 $missing = $copied | Where-Object { -not (Test-Path "$g\ai-governance\$_") }
 Assert 'A2.2' (($missing.Count -eq 0) -and (Test-Path "$g\ai-governance\client-profiles") -and (Test-Path "$g\ai-governance\client-profiles.md")) `
-              'all ten ai-governance items present (client-profiles.md checked explicitly)'
+              'all six ai-governance items present (client-profiles.md checked explicitly)'
 
 Assert 'A2.3' (-not (Test-Path "$g\ai-governance\client-profiles\example-university.md")) 'sample profile NOT copied'
 Assert 'A2.4' (-not (Test-Path "$g\human-docs") -and -not (Test-Path "$g\procedures") -and -not (Test-Path "$g\skills") -and -not (Test-Path "$g\testing")) `
@@ -43,22 +43,21 @@ $claude  = Read-Doc "$g\CLAUDE.md"
 # The old `-le 6` line ceiling was a proxy for that, and it broke the moment
 # the two rule imports were added. Raising the number would have been the same
 # as deleting the check, so the shape is asserted positively instead: banner
-# gone, all four imports present, and no rule prose (a `## ` heading is the
-# tell that someone inlined rules into the pointer). The fourth import
-# (client-profiles.md, added 2026-08-20) is the INDEX - it is what tells the
+# gone, all three imports present, and no rule prose (a `## ` heading is the
+# tell that someone inlined rules into the pointer). The client-profiles.md
+# import (added 2026-08-20) is the INDEX - it is what tells the
 # agent which client's profile binds. Asserting it is not pedantry: a missing
 # @ import fails silently, so a trimmed one leaves a file that still looks
 # right while the client's overrides load only if the agent goes looking.
 $claudeThin = ($claude -notmatch '\(template\)') -and
               ($claude -match '(?m)^@AGENTS\.md\s*$') -and
               ($claude -match '(?m)^@ai-governance/core-rules\.md\s*$') -and
-              ($claude -match '(?m)^@ai-governance/agent-workflow\.md\s*$') -and
               ($claude -match '(?m)^@ai-governance/client-profiles\.md\s*$') -and
               ($claude -notmatch '(?m)^## ') -and
               ($claude.Trim().Split("`n").Count -le 24)
 $bannersOff = ($agents -notmatch '\(template\)') -and ($agents -notmatch 'Fill in the italicized placeholders for this repository') -and
               $claudeThin
-Assert 'A2.5' $bannersOff 'banners stripped; CLAUDE.md thin and carries all four imports'
+Assert 'A2.5' $bannersOff 'banners stripped; CLAUDE.md thin and carries all three imports'
 
 # A broken @ import fails SILENTLY at runtime - no warning, no error, the file
 # just never loads (measured 2026-08-18, Claude Code 2.1.234). So nothing
@@ -88,7 +87,7 @@ foreach ($f in $copied) {
 Assert 'A2.8' ($drift.Count -eq 0) "unconfigured ai-governance/* == empty-build/ai-governance/* ($($drift -join ', '))"
 
 $govDrift = @()
-foreach ($f in 'core-rules.md','coding-rules.md','writing-rules.md','database-rules.md','coding-patterns.md','writing-patterns.md','agent-workflow.md','agent-delegation.md') {
+foreach ($f in 'core-rules.md','coding-rules.md','writing-rules.md','database-rules.md') {
   if ((Read-Doc "$g\ai-governance\$f") -ne (Read-Doc "$src\ai-docs\$f")) { $govDrift += $f }
 }
 Assert 'A2.8b' ($govDrift.Count -eq 0) "governed rule files == ai-docs/ source ($($govDrift -join ', '))"

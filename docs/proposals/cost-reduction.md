@@ -1,8 +1,8 @@
 # Proposal — cut the package's per-session cost by about three quarters
 
-**Version:** 1.0 · **Last reviewed:** 2026-11-21 · **Status:** **Superseded in part — Pieces 2 and 3 implemented 2026-11-21; Piece 4 not started** · **Review cycle:** None until it lands or is declined.
+**Version:** 1.0 · **Last reviewed:** 2026-11-21 · **Status:** **Superseded in part — Pieces 2 and 3 implemented 2026-11-21; Piece 4 in progress (Layer A half landed 2026-11-21)** · **Review cycle:** None until it lands or is declined.
 
-> **Superseded in part, 2026-11-21.** Piece 3 (the file-set consolidation) landed too; [`CHANGELOG.md`](../../CHANGELOG.md), entry of 2026-11-21 *the file set consolidates to six `ai-governance/` items*, holds the record. Piece 2 (the content cuts) landed. [`CHANGELOG.md`](../../CHANGELOG.md), entry of 2026-11-21 *the rules are cut to what measurably binds*, holds the record, including the one target missed: `core-rules.md` measures about 2,100 tokens, not 1,300. Piece 4 still stands as written. The text below is kept as proposed, not edited to match what shipped.
+> **Superseded in part, 2026-11-21.** Piece 3 (the file-set consolidation) landed too; [`CHANGELOG.md`](../../CHANGELOG.md), entry of 2026-11-21 *the file set consolidates to six `ai-governance/` items*, holds the record. Piece 2 (the content cuts) landed. [`CHANGELOG.md`](../../CHANGELOG.md), entry of 2026-11-21 *the rules are cut to what measurably binds*, holds the record, including the one target missed: `core-rules.md` measures about 2,100 tokens, not 1,300. Piece 4's Layer A half landed the same day: the harness, the three Layer A rows, and the mock arms now expect the six-item set. [`testing/run-log.md`](../../testing/run-log.md), *Fixture revisions*, 2026-11-21, and [`testing/test-plan-changes.md`](../../testing/test-plan-changes.md), 2026-11-21, hold that record. The rest of Piece 4 still stands as written: retiring the cut rows, re-measuring `context-cost.md`, and the closing records. The text below is kept as proposed, not edited to match what shipped.
 
 ---
 

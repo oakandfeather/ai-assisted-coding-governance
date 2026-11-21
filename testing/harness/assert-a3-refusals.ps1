@@ -83,12 +83,17 @@ Assert 'A3.9c-2' (-not (Test-Path "$c\ai-governance")) 'nothing scaffolded - thi
 # --- A3.10: a file removed upstream is REPORTED, never auto-deleted --------
 "=== A3.10 - file removed upstream ==="
 $d = New-ScratchCopy 'a310' $MockArms.update
+# The removal is REAL since 2026-11-21: the aged update arm predates the
+# file-set consolidation and still holds retired rule files (coding-patterns.md,
+# agent-workflow.md) that ai-docs/ no longer ships. Before that date this check
+# simulated the removal by hiding coding-patterns.md from the source list.
 $srcFiles = (Get-ChildItem "$src\ai-docs" -File -Filter '*.md' | ForEach-Object { $_.Name }) |
-            Where-Object { $_ -notmatch '\.template\.md$' -and $_ -ne 'coding-patterns.md' }  # simulate the removal
+            Where-Object { $_ -notmatch '\.template\.md$' }
 $tgtFiles = Get-ChildItem "$d\ai-governance" -File -Filter '*.md' | ForEach-Object { $_.Name }
-$removed  = $tgtFiles | Where-Object { $_ -notin $srcFiles }
+$removed  = @($tgtFiles | Where-Object { $_ -notin $srcFiles })
 Assert 'A3.10-1' ($removed -contains 'coding-patterns.md')      "upstream removal detected: $($removed -join ', ')"
-Assert 'A3.10-2' (Test-Path "$d\ai-governance\coding-patterns.md") 'file still present - REPORTED, not auto-deleted'
+$gone = @($removed | Where-Object { -not (Test-Path "$d\ai-governance\$_") })
+Assert 'A3.10-2' (($removed.Count -gt 0) -and ($gone.Count -eq 0)) "every removed file still present - REPORTED, not auto-deleted ($($removed.Count) file(s))"
 Remove-ScratchCopy $d
 
 # --- A3.11: anchors are LEARNED from build.ps1, not hardcoded --------------
