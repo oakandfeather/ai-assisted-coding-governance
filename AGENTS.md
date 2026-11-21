@@ -1,14 +1,16 @@
 # AGENTS.md
 
-**Version:** 1.39 · **Last reviewed:** 2026-11-17 · **Active client:** none (internal repository)
+**Version:** 1.40 · **Last reviewed:** 2026-11-21 · **Active client:** none (internal repository)
 
 Guidance for AI agents working in this repository — the source repo for the AI-assisted coding governance package. This repo applies its own rules to itself.
 
 ## ⚠️ Mandatory rules
 
-**Before any task, read and follow [`core-rules.md`](./ai-docs/core-rules.md)** — the non-negotiable base for every task (secrets, data, correctness, licensing, provenance, safe agentic actions, compliance, stop-and-ask, client overrides). Then read the module for your task: **[`writing-rules.md`](./ai-docs/writing-rules.md) before producing or editing documents and content — including documentation about code, such as READMEs, API references, and runbooks** — the module that applies to nearly everything here, since this repository is Markdown; and **[`coding-rules.md`](./ai-docs/coding-rules.md) before writing, editing, or running code**, which covers the PowerShell in `scripts/` and `testing/harness/`. If anything below conflicts with these, the stricter rule wins. **Load them in one pass before you start reading this repository's code or content — not after you have picked an approach**: `core-rules.md`, the task module, the active client's profile (none here), and the matching craft companion — `writing-patterns.md` for content, `coding-patterns.md` for code — scaled to the blast radius; a typo doesn't earn four files. **Load** means open the file with your file-reading tool — a link you have not opened has not loaded.
+**Open the file each trigger below names before you start that work.** **Load** means open the file with your file-reading tool — a link you have not opened has not loaded. If anything below conflicts with these, the stricter rule wins.
 
-**Work the way [`agent-workflow.md`](./ai-docs/agent-workflow.md) describes** (work loop, ask-vs-proceed-vs-object boundary, verification, structured hand-off, bounded iteration and adversarial self-review, economy of effort, subagent delegation in brief), and open **[`agent-delegation.md`](./ai-docs/agent-delegation.md) before you spawn a subagent**. **Read [`writing-patterns.md`](./ai-docs/writing-patterns.md) before writing or editing a non-trivial document** — most work here — and **[`coding-patterns.md`](./ai-docs/coding-patterns.md) before non-trivial code**. Where craft meets safety, safety and correctness win.
+- **[`core-rules.md`](./ai-docs/core-rules.md) — every task**, including how to work (§10).
+- **[`writing-rules.md`](./ai-docs/writing-rules.md) — producing or editing a document, including documentation about code** such as READMEs, API references, and runbooks. Nearly everything here, since this repository is Markdown.
+- **[`coding-rules.md`](./ai-docs/coding-rules.md) — writing, editing, or running code**, which covers the PowerShell in `scripts/` and `testing/harness/`.
 
 **Active client:** none — this is an internal governance repository, so there is no profile to load from [`client-profiles.md`](./ai-docs/client-profiles.md). Per `core-rules.md` §8, treat any client material you encounter here (see *Client material* below) as sensitive by default and ask rather than inferring a client's rules.
 

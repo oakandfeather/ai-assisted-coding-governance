@@ -1,6 +1,8 @@
 # Proposal — cut the package's per-session cost by about three quarters
 
-**Version:** 1.0 · **Last reviewed:** 2026-11-21 · **Status:** Proposed, not implemented · **Review cycle:** None until it lands or is declined.
+**Version:** 1.0 · **Last reviewed:** 2026-11-21 · **Status:** **Superseded in part — Piece 2 implemented 2026-11-21; Pieces 3 and 4 not started** · **Review cycle:** None until it lands or is declined.
+
+> **Superseded in part, 2026-11-21.** Piece 2 (the content cuts) landed. [`CHANGELOG.md`](../../CHANGELOG.md), entry of 2026-11-21 *the rules are cut to what measurably binds*, holds the record, including the one target missed: `core-rules.md` measures about 2,100 tokens, not 1,300. Pieces 3 and 4 still stand as written. The text below is kept as proposed, not edited to match what shipped.
 
 ---
 
