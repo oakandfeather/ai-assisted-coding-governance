@@ -177,3 +177,16 @@ Root `AGENTS.md` (v1.37) went from 4,062 to 3,307 words. Six sections — *How t
 - **`client-profiles.md` (v1.9) keeps the location and composition rules;** the slug rule, field list, and scope test now live in `govern-init` step 6 and the guideline's Appendix A (v1.18, one-pager in step).
 
 **What this leaves open.** `core-rules.md` measures ~2,100 tokens against the proposal's ~1,300. The rest of the gap would come out of Carried wording. The coverage matrix's *complete against the TL;DR checklists* claim is stale until Piece 4, since the checklists changed. Layer A was not re-run. Layer B has not re-run the Carried rows against the new wording, and B-F11a and B-F13 are the rows most at risk.
+
+## 2026-11-21 — the file set consolidates to six `ai-governance/` items
+
+**The four pointer stubs are deleted, and `CLAUDE.md` imports two rule files instead of three.** This lands Piece 3 of [`docs/proposals/cost-reduction.md`](./docs/proposals/cost-reduction.md). Piece 4 (tests and records) is not started.
+
+- **Deleted:** `agent-workflow.md`, `agent-delegation.md`, `coding-patterns.md`, and `writing-patterns.md`. Their rules already lived in `core-rules.md` §10 and `coding-rules.md` §5 after Piece 2. The installed set is now `core-rules.md`, `coding-rules.md`, `writing-rules.md`, `database-rules.md`, `client-profiles.md`, and `client-profiles/`. `build/` drops from 12 files to 8, and `empty-build/` from 11 to 7.
+- **`CLAUDE.md` imports `@AGENTS.md`, `core-rules.md`, and the `client-profiles.md` index,** in the template and in this repo's root. The lead-in and maintainer comment are reworded to match. `govern-update` treats the change as a routing refresh.
+- **The precedence chain drops its patterns-and-workflow tier:** client profile > `core-rules.md` > task modules > project entry file, in `README.md` and root `AGENTS.md`.
+- **`govern-update` reports the four files as removals in an existing install and asks.** It never deletes them on its own. It also searches the target's `AGENTS.md` for citations of them.
+- **`core-rules.md`'s section numbering is now the load-bearing one** (root `AGENTS.md`). `agent-workflow.md`'s rule went with the file. *"Don't add a `database-patterns.md`"* becomes *"don't add a patterns file back"*: craft that measurably binds becomes a rule in its module.
+- **Links from append-only logs and inert proposals to the deleted files are de-linked,** with the filename kept as code. The citation text is unchanged.
+
+**What this leaves open.** The Layer A harness still expects the ten-item set and the `agent-workflow.md` import: `check-layer-a.ps1`, `assert-a3.ps1`, `assert-a3-refusals.ps1`, `govern-update-run.ps1`, and `Governance-Test-Plan.md` A2.2, A2.5, and A4.5. It will fail against a fresh install until Piece 4 updates it. `coverage-matrix.md`, `context-cost.md`, and the test plan's B-F, B-N, and B-X sections still name the deleted files, also Piece 4's work.

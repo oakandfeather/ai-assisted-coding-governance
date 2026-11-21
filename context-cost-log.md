@@ -130,7 +130,7 @@ The installer stopped requiring the target repo's commands to be executed (see [
 
 ### Re-measurement of 2026-09-10 — prompted by the `coding-rules.md` §3 widening, and three of the five moved rows pre-dated it
 
-[`coding-rules.md`](./ai-docs/coding-rules.md) §3 gained the false-red direction on bullet 1 and a new bulk-is-not-coverage bullet (v2.6), and [`coding-patterns.md`](./ai-docs/coding-patterns.md) §5 gained three craft bullets on test design (v1.8) — the risk/craft split argued in [`docs/proposals/testing-rule-scope-and-coupling.md`](./docs/proposals/testing-rule-scope-and-coupling.md). Both are measured rows, so the whole table was re-measured rather than the two rows patched, per the standing method note.
+[`coding-rules.md`](./ai-docs/coding-rules.md) §3 gained the false-red direction on bullet 1 and a new bulk-is-not-coverage bullet (v2.6), and `coding-patterns.md` §5 gained three craft bullets on test design (v1.8) — the risk/craft split argued in [`docs/proposals/testing-rule-scope-and-coupling.md`](./docs/proposals/testing-rule-scope-and-coupling.md). Both are measured rows, so the whole table was re-measured rather than the two rows patched, per the standing method note.
 
 **Moved by this edit:**
 
@@ -150,7 +150,7 @@ The installer stopped requiring the target repo's commands to be executed (see [
 
 ### Second re-measurement of 2026-09-10 — prompted by the §3 rewrite on the B-K8 finding, and the first pass in this file's history where nothing else had gone stale
 
-[`coding-rules.md`](./ai-docs/coding-rules.md) §3 split its mirror-failure clause into a bullet of its own and absorbed the mock-boundary instruction (v2.7); [`coding-patterns.md`](./ai-docs/coding-patterns.md) §5 gave that instruction up and folded its pointer into the neighbouring bullet rather than leaving a stub (v1.9). The whole table was re-measured rather than the two rows patched, per the standing method note.
+[`coding-rules.md`](./ai-docs/coding-rules.md) §3 split its mirror-failure clause into a bullet of its own and absorbed the mock-boundary instruction (v2.7); `coding-patterns.md` §5 gave that instruction up and folded its pointer into the neighbouring bullet rather than leaving a stub (v1.9). The whole table was re-measured rather than the two rows patched, per the standing method note.
 
 **Moved by this edit, and only these two:**
 

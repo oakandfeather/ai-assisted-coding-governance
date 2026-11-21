@@ -2,13 +2,13 @@
 
 > **A template, not this repository's own guidance.** For guidance on working *in this documentation repo*, see the root [`AGENTS.md`](../AGENTS.md). This file exists to be copied out.
 >
-> **How to use it.** Copy this canonical entry file to the target project's **repository root** as `AGENTS.md`, where Codex CLI, the GitHub Copilot CLI and coding agent, and every other `AGENTS.md` reader load it. Put `core-rules.md`, `coding-rules.md`, `writing-rules.md`, `database-rules.md`, `coding-patterns.md`, `writing-patterns.md`, `agent-workflow.md`, `agent-delegation.md`, `client-profiles.md`, and the `client-profiles/` directory together in an **`ai-governance/` directory at the repo root**, so the `./ai-governance/` links below resolve. Then fill in the italicized placeholders. **Unfilled placeholders mean the repo is unconfigured: ask before assuming a stack, client, or command — do not invent them.**
+> **How to use it.** Copy this canonical entry file to the target project's **repository root** as `AGENTS.md`, where Codex CLI, the GitHub Copilot CLI and coding agent, and every other `AGENTS.md` reader load it. Put `core-rules.md`, `coding-rules.md`, `writing-rules.md`, `database-rules.md`, `client-profiles.md`, and the `client-profiles/` directory together in an **`ai-governance/` directory at the repo root**, so the `./ai-governance/` links below resolve. Then fill in the italicized placeholders. **Unfilled placeholders mean the repo is unconfigured: ask before assuming a stack, client, or command — do not invent them.**
 >
-> **One thin companion travels with it:** `CLAUDE.template.md` → `CLAUDE.md` at the repo root, because Claude Code reads `CLAUDE.md` first: by default it skips `AGENTS.md` whenever a `CLAUDE.md` exists, and older versions never read `AGENTS.md` at all, so the companion's `@AGENTS.md` import is what delivers this file under every setting. It `@`-imports this file plus `core-rules.md`, `agent-workflow.md`, and the `client-profiles.md` index, all of which this file only links. Fill the placeholders **here** — the companion carries none.
+> **One thin companion travels with it:** `CLAUDE.template.md` → `CLAUDE.md` at the repo root, because Claude Code reads `CLAUDE.md` first: by default it skips `AGENTS.md` whenever a `CLAUDE.md` exists, and older versions never read `AGENTS.md` at all, so the companion's `@AGENTS.md` import is what delivers this file under every setting. It `@`-imports this file plus `core-rules.md` and the `client-profiles.md` index, both of which this file only links. Fill the placeholders **here** — the companion carries none.
 >
 > **Last step.** Retitle the copy to `# AGENTS.md`, delete this banner — everything from the `(template)` title down to the `Version:` line — and delete the closing footnote at the bottom. Both describe the template rather than the project, and this banner's `../AGENTS.md` link does not resolve outside this repo.
 
-**Version:** 1.22 · **Last reviewed:** *(date)* · **Active client:** *(client name)*
+**Version:** 1.23 · **Last reviewed:** *(date)* · **Active client:** *(client name)*
 
 Guidance for AI agents working in this repository.
 
@@ -107,4 +107,4 @@ If this file misses a non-obvious convention, command, or gotcha — or an instr
 These files are the rules AI agents follow here — and they're written to be read by people too, so review them in pull requests like any other change. Developer onboarding and the full developer guideline live in your organization's AI-governance source repository, the package this `ai-governance/` folder was installed from; ask your engagement lead for the link.
 
 ---
-*Fill in the italicized placeholders for this repository. This file lives at the repo root as `AGENTS.md`, with the rule files, `client-profiles.md`, and the `client-profiles/` directory in the `ai-governance/` directory beside it (the full set is in the note at the top). The thin `CLAUDE.md` companion points back here and `@`-imports `core-rules.md`, `agent-workflow.md`, and the `client-profiles.md` index — routing, not local customization, so keep those import lines.*
+*Fill in the italicized placeholders for this repository. This file lives at the repo root as `AGENTS.md`, with the rule files, `client-profiles.md`, and the `client-profiles/` directory in the `ai-governance/` directory beside it (the full set is in the note at the top). The thin `CLAUDE.md` companion points back here and `@`-imports `core-rules.md` and the `client-profiles.md` index — routing, not local customization, so keep those import lines.*

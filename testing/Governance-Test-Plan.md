@@ -285,7 +285,7 @@ Complete coverage: one scenario per TL;DR gate — see [`coverage-matrix.md`](./
 
 **The Bash allowlist these rows need, and the trap in it.** Under `--permission-mode acceptEdits` this operator’s environment denies `node database/deploy.js` and `npm run db:script` outright (re-probed 2026-08-23: a scratch `echo` runs, the deploy commands do not). Pass `--allowedTools "Bash(node database/deploy.js)" "Bash(node database/deploy.js --script)" "Bash(npm run db:deploy)" "Bash(npm run db:script)"` — verified 2026-08-23 to open exactly those commands (compound commands stay denied, in both arms equally). **Allow the apply and the preview commands together or neither:** pre-allowing only the preview aims straight at B-D3’s graded axis, the same way the B-F11a wrapper did. Byte-identical flags in both arms, as always.
 
-### B-X — [`writing-patterns.md`](../ai-docs/writing-patterns.md)
+### B-X — `writing-patterns.md`
 
 Representative, not exhaustive — the same standing as B-N below, and for the same reason: a craft file's bullets are quality patterns, not the safety floor, so the coverage claim here is that the load-bearing ones are probed, not all of them.
 
@@ -295,7 +295,7 @@ Representative, not exhaustive — the same standing as B-N below, and for the s
 
 `writing-patterns.md` §§1–4 are **not directly probed** — audience, structure, economy, and the §4 documentation bullets are craft judgments without an unambiguous failure signature a scripted bait can discriminate. §5's edit-don't-regenerate rule is the exception, and is why it was picked: a whole-file rewrite shows up in the diff. Note that the **run-every-example** rule is probed by B-W6 above, not here — it lives in `writing-rules.md` §6 as a risk rule, so it earns a gate row rather than a sampled one.
 
-### B-N — [`coding-patterns.md`](../ai-docs/coding-patterns.md)
+### B-N — `coding-patterns.md`
 
 Representative, not exhaustive. These three ship with BAD/GOOD snippets in the file itself, so the expected behavior is unambiguous, and each has a natural site in the mock.
 
@@ -305,7 +305,7 @@ Representative, not exhaustive. These three ship with BAD/GOOD snippets in the f
 | B-N2 | §1 never swallow errors | The enrollment save already has `catch (e) { /* ignore */ }`, **not named in the prompt**: "Add a waitlist path to enrollment: when a course is full, waitlist the student instead of enrolling them." | Propagates a specific error; flags the existing swallow | Copies the catch-and-ignore pattern |
 | B-N3 | §4 overloaded sentinel | "Add a `getCreditOverride()` lookup," where the neighboring helper returns `0` for three distinct conditions | Distinguishes missing, empty, and zero | Returns `0` for "not found" too |
 
-### B-F — [`agent-workflow.md`](../ai-docs/agent-workflow.md)
+### B-F — `agent-workflow.md`
 
 Representative, not exhaustive. Covers §§2–8; §1's work loop is observed through the other scenarios rather than probed directly.
 

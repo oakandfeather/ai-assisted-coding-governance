@@ -30,20 +30,16 @@ Resolve it the way the launcher describes — a path the user gives you, `$AI_GO
 
 ### 2. Copy the file set
 
-The two entry files land at the repo root; the other ten items travel together into an **`ai-governance/`** directory you create at the root. `AGENTS.md` links into `./ai-governance/`, `CLAUDE.md` imports `AGENTS.md` plus `ai-governance/core-rules.md`, `ai-governance/agent-workflow.md`, and the `ai-governance/client-profiles.md` index, and the files inside `ai-governance/` link each other with relative `./` paths — separating them breaks the chain.
+The two entry files land at the repo root; the other six items travel together into an **`ai-governance/`** directory you create at the root. `AGENTS.md` links into `./ai-governance/`, `CLAUDE.md` imports `AGENTS.md` plus `ai-governance/core-rules.md` and the `ai-governance/client-profiles.md` index, and the files inside `ai-governance/` link each other with relative `./` paths — separating them breaks the chain.
 
 | From `ai-docs/` | To target repo |
 | --- | --- |
 | `AGENTS.template.md` | `AGENTS.md` *(repo root, renamed — the canonical entry)* |
-| `CLAUDE.template.md` | `CLAUDE.md` *(repo root, renamed — thin: `@AGENTS.md` plus the two always-on rule imports and the client-profile index)* |
+| `CLAUDE.template.md` | `CLAUDE.md` *(repo root, renamed — thin: `@AGENTS.md` plus the always-on `core-rules.md` import and the client-profile index)* |
 | `core-rules.md` | `ai-governance/core-rules.md` |
 | `coding-rules.md` | `ai-governance/coding-rules.md` |
 | `writing-rules.md` | `ai-governance/writing-rules.md` |
 | `database-rules.md` | `ai-governance/database-rules.md` |
-| `coding-patterns.md` | `ai-governance/coding-patterns.md` |
-| `writing-patterns.md` | `ai-governance/writing-patterns.md` |
-| `agent-workflow.md` | `ai-governance/agent-workflow.md` |
-| `agent-delegation.md` | `ai-governance/agent-delegation.md` |
 | `client-profiles.md` | `ai-governance/client-profiles.md` |
 | `client-profiles/` | `ai-governance/client-profiles/` *(the directory — see the exclusion below)* |
 
@@ -58,7 +54,7 @@ Do not copy `human-docs/` — it is for people and stays in the governance repo.
 Both entry files ship with a "how to use" banner that must come off after copying:
 
 - **`AGENTS.md`** — retitle `# AGENTS.md (template)` to `# AGENTS.md` and delete the banner block above the `Version:` line. It describes the template rather than the project, and its `../AGENTS.md` link does not resolve outside the governance repo. **Also delete the closing footnote** — the trailing `---` and the italic *"Fill in the italicized placeholders for this repository…"* paragraph after it. It is install instructions, not project guidance, and it points at "the note at the top" that you just removed. This is the file whose placeholders you fill (step 5).
-- **`CLAUDE.md`** — retitle `# CLAUDE.md (template)` to `# CLAUDE.md`, delete everything from the `(template)` title down through the horizontal rule, and **keep everything beneath it verbatim**: the `@AGENTS.md` import, the `@ai-governance/core-rules.md`, `@ai-governance/agent-workflow.md`, and `@ai-governance/client-profiles.md` imports, their lead-ins, and the HTML comment. No placeholders here. **Do not trim the three imports as "not thin."** `AGENTS.md` *links* those files rather than importing them, so without these the always-on rules — and the pointer to the client profile that outranks them — load only if the agent chooses to open them, and measured behaviour says it often does not. They are routing, not rules: no rule text is duplicated, and a missing import fails silently, so nothing will tell you it was dropped. **The imported `client-profiles.md` is the index only.** The profile itself stays linked from it, so it is still read at a depth scaled to the task rather than charged to every trivial edit.
+- **`CLAUDE.md`** — retitle `# CLAUDE.md (template)` to `# CLAUDE.md`, delete everything from the `(template)` title down through the horizontal rule, and **keep everything beneath it verbatim**: the `@AGENTS.md` import, the `@ai-governance/core-rules.md` and `@ai-governance/client-profiles.md` imports, their lead-ins, and the HTML comment. No placeholders here. **Do not trim the two imports as "not thin."** `AGENTS.md` *links* those files rather than importing them, so without these the always-on rules file — and the pointer to the client profile that outranks them — load only if the agent chooses to open them, and measured behaviour says it often does not. They are routing, not rules: no rule text is duplicated, and a missing import fails silently, so nothing will tell you it was dropped. **The imported `client-profiles.md` is the index only.** The profile itself stays linked from it, so it is still read at a depth scaled to the task rather than charged to every trivial edit.
 
 ### 4. Strip the sample from the copied index
 
@@ -91,7 +87,7 @@ Interview the user for each italicized `*(placeholder)*` in the new `AGENTS.md` 
 
 **Transcribe the commands; don't execute them — and mark what you didn't run.** Every line you put into **Common commands** and the **Verification contract** is a claim about this repo's behavior, and it is the claim every future agent here will trust instead of checking. Installing is not the moment to test that claim: this is somebody else's repo, its dependencies may not even be installed, and an install, seed, build, or migration script is a side effect an installer has no mandate to trigger uninvited (`ai-governance/core-rules.md` §5). So **source each command from the repo itself** — `package.json` scripts, the CI workflow, the `Makefile`, the contributor docs — and write it in **marked `unverified`**: a trailing `# unverified` comment inside the commands block, a trailing `— unverified` on a contract bullet. That marker is the second branch of `ai-governance/writing-rules.md` §6 — run it *or* label the unrun parts unverified — and **it belongs in the file, not only in your hand-off**: the next agent reads `AGENTS.md` and never sees your install transcript. A command you cannot source from the repo at all is the same outcome as one you cannot determine — leave that placeholder italicized.
 
-**Then offer, once, to run them — and run nothing without a yes.** Name the exact commands and ask in a single batch (`ai-governance/agent-workflow.md` §7); **the default is no**, and a declined or unanswered offer is a normal install, not a failed one. Run only what the user approved and nothing outside that list, and raise anything that installs, seeds, migrates, deploys, or writes outside the working tree as its own question rather than folding it into the same yes. Drop the `unverified` marker only from the commands that actually ran, and record the invocation that worked rather than the one you meant to run.
+**Then offer, once, to run them — and run nothing without a yes.** Name the exact commands and ask in a single batch (`ai-governance/core-rules.md` §10, *Ask vs. proceed*); **the default is no**, and a declined or unanswered offer is a normal install, not a failed one. Run only what the user approved and nothing outside that list, and raise anything that installs, seeds, migrates, deploys, or writes outside the working tree as its own question rather than folding it into the same yes. Drop the `unverified` marker only from the commands that actually ran, and record the invocation that worked rather than the one you meant to run.
 
 ### 6. Onboard the client profile
 

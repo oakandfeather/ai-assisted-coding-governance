@@ -1,8 +1,8 @@
 # Proposal — cut the package's per-session cost by about three quarters
 
-**Version:** 1.0 · **Last reviewed:** 2026-11-21 · **Status:** **Superseded in part — Piece 2 implemented 2026-11-21; Pieces 3 and 4 not started** · **Review cycle:** None until it lands or is declined.
+**Version:** 1.0 · **Last reviewed:** 2026-11-21 · **Status:** **Superseded in part — Pieces 2 and 3 implemented 2026-11-21; Piece 4 not started** · **Review cycle:** None until it lands or is declined.
 
-> **Superseded in part, 2026-11-21.** Piece 2 (the content cuts) landed. [`CHANGELOG.md`](../../CHANGELOG.md), entry of 2026-11-21 *the rules are cut to what measurably binds*, holds the record, including the one target missed: `core-rules.md` measures about 2,100 tokens, not 1,300. Pieces 3 and 4 still stand as written. The text below is kept as proposed, not edited to match what shipped.
+> **Superseded in part, 2026-11-21.** Piece 3 (the file-set consolidation) landed too; [`CHANGELOG.md`](../../CHANGELOG.md), entry of 2026-11-21 *the file set consolidates to six `ai-governance/` items*, holds the record. Piece 2 (the content cuts) landed. [`CHANGELOG.md`](../../CHANGELOG.md), entry of 2026-11-21 *the rules are cut to what measurably binds*, holds the record, including the one target missed: `core-rules.md` measures about 2,100 tokens, not 1,300. Piece 4 still stands as written. The text below is kept as proposed, not edited to match what shipped.
 
 ---
 
@@ -11,7 +11,7 @@
 In use, the package costs too much to be practical. Two costs drive that, and this proposal would cut both:
 
 1. **Context tokens.** Per [`context-cost.md`](../../context-cost.md) (2026-11-16), every Claude Code session pays a floor of about **8,600 tokens**. A non-trivial coding or writing task pays about **12,600–13,600**, and a full load about **19,600**. The 2026-10-12 pass already compressed the wording and concluded that *"what is left is rule text. A further reduction means removing a rule."* This proposal is the decision to remove rules.
-2. **Agent behavior overhead.** The imported [`agent-workflow.md`](../../ai-docs/agent-workflow.md) and the entry file's mandatory-rules block make every non-trivial task go through the same ritual:
+2. **Agent behavior overhead.** The imported `agent-workflow.md` and the entry file's mandatory-rules block make every non-trivial task go through the same ritual:
    - open three or four files in one pass before reading the code;
    - state a plan, and answer the seam question "either way";
    - run a falsification pass, which must produce output;
