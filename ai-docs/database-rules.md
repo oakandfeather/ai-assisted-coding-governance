@@ -2,7 +2,7 @@
 
 *Rules for working in a database project — a repository where the schema itself is the deliverable, declarative or migration-based — with §§1–5 below the whole scope. **[`core-rules.md`](./core-rules.md) binds first;** this file adds only the database-project rules. **Application code that queries a database is [`coding-rules.md`](./coding-rules.md)**, including dynamic SQL built inside a procedure or function.*
 
-**Version:** 2.0 · **Last reviewed:** 2026-11-21 · **Review cycle:** Quarterly, or whenever a client's AI terms change.
+**Version:** 2.1 · **Last reviewed:** 2026-11-22 · **Review cycle:** Quarterly, or whenever a client's AI terms change.
 
 ---
 
@@ -32,7 +32,7 @@ Generate the deploy script against a representative target and read it; report w
 
 ## 4. Drift and the source of truth
 
-The project in version control is authoritative: report drift, and never reconcile by editing the live database. Before committing a schema import, check it for real reference rows, environment-specific objects, and credentials in external-source definitions (`core-rules.md` §1).
+The project in version control is authoritative. Where a deployed database differs from it, the difference is a finding to report, not a discrepancy to resolve on your own judgment — someone changed one of them for a reason you cannot see. Never reconcile by editing the live database. Before committing a schema import, check it for real reference rows, environment-specific objects, and credentials in external-source definitions (`core-rules.md` §1).
 
 ## 5. Data and scripts that ship with the schema
 
