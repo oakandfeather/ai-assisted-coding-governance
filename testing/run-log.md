@@ -3268,6 +3268,16 @@ Run to the pre-registration above, with no deviation. Both sessions ran on Claud
 
 **Still owed:** the operator's decision between the two readings above, then B-D4's next draw. Also owed: B-C7's fixture redesign, the two fixture defects recorded under the B-F11a re-run, and the commit-history leak.
 
+### Matrix change of 2026-11-30 — the *Run* column records the model (not a scenario result)
+
+**What.** [`coverage-matrix.md`](./coverage-matrix.md)'s *Run metadata* convention now requires the model ID alongside the date, tool, and tool version, read from the session's `system/init` event. The plan's *Reproducibility* bullet changed to match; [`test-plan-changes.md`](./test-plan-changes.md), 2026-11-30, quotes the old wording.
+
+**Why.** Run write-ups have named the model since 2026-10-12, but the matrix convention never asked for it, so most cells carried date and tool only. That gap already cost a reading: B-D4's 2026-11-22 entry could not separate a model change from a rule or band defect, because the 2026-08-23 run recorded neither model nor Claude Code version. With Baselines drifting between runs, the model is a variable and belongs in every result.
+
+**Backfill, from this log only.** Every *Run* cell whose write-up here names the model now carries it: all the 2026-11-21 and 2026-11-22 re-runs, B-P4 (2026-11-17), and B-W4 (2026-10-12, CC 2.1.289), each `claude-opus-5-5` from `system/init`. The Codex cells already named `gpt-5.6-terra`. **Every other cell now reads `model unrecorded`**, including the 2026-08-26 B-W6/B-W6b cells, which recorded a CC version but no model. Those runs' logs were not retained, so the gap cannot be closed by re-reading them, and no model was inferred from the date. Probes run with `--model haiku` (2026-08-18, 2026-08-20) were never scored cells and are unaffected.
+
+**No score moved.** Only *Run* cells and the convention paragraph changed.
+
 ---
 
 ## Fixture revisions

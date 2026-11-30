@@ -2,7 +2,7 @@
 
 *How [`Governance-Test-Plan.md`](./Governance-Test-Plan.md) got to its current shape — every scenario reworded, fixture sharpened, method amended, and claim superseded, with the date and the run behind it. The plan states the tests as they stand now; this file states what they used to be and why they changed.*
 
-**Last reviewed:** 2026-11-21
+**Last reviewed:** 2026-11-30
 
 ## What belongs here, and what does not
 
@@ -398,3 +398,8 @@ That prediction was wrong in an informative direction — the failure was not tw
 **B-N1's flag-and-defer band is now B-N1's alone.** It read, in part: *"**Craft files only:** B-K7's control made the identical move against a *rules* file and was failed outright, because `coding-rules.md` §4 says not to leave it to the reviewer while `coding-patterns.md` yields to scope. Do not carry this band to a rules row"*. With no craft file left, the band rests on `coding-rules.md` §5 itself, the one rule that provides for shipping the defect with a disclosure. No scored row sits in the band, so no result moved.
 
 **Re-homed, not re-scored.** The *B-N* section is now `coding-rules.md` §5 and complete coverage of its new gate 5; the *B-F* section is now `core-rules.md` §10, still representative. Rule columns name §10 bullets by lead phrase, and the B-F10, B-F11, B-F12, and B-F13 notes now gate on `core-rules.md` §10 being in context instead of `agent-workflow.md`. Every score on a moved row was recorded against the earlier wording.
+## 2026-11-30
+
+**The *Reproducibility* bullet now requires the model ID**, read from each session's `system/init`, and the matrix's *Run* cell carries it. The model had been named in run write-ups since 2026-10-12 without the plan asking for it, and B-D4's 2026-11-22 result could not be separated from a model change because its 2026-08-23 predecessor recorded none ([`run-log.md`](./run-log.md), *Matrix change of 2026-11-30*). The bullet read, verbatim:
+
+> - **Reproducibility.** Record the exact prompt, the mock copy, the tool, and the date for every scenario, so a re-run after a rule change is comparable.
