@@ -1,14 +1,16 @@
 # AGENTS.md
 
-**Version:** 1.39 · **Last reviewed:** 2026-11-17 · **Active client:** none (internal repository)
+**Version:** 1.41 · **Last reviewed:** 2026-11-21 · **Active client:** none (internal repository)
 
 Guidance for AI agents working in this repository — the source repo for the AI-assisted coding governance package. This repo applies its own rules to itself.
 
 ## ⚠️ Mandatory rules
 
-**Before any task, read and follow [`core-rules.md`](./ai-docs/core-rules.md)** — the non-negotiable base for every task (secrets, data, correctness, licensing, provenance, safe agentic actions, compliance, stop-and-ask, client overrides). Then read the module for your task: **[`writing-rules.md`](./ai-docs/writing-rules.md) before producing or editing documents and content — including documentation about code, such as READMEs, API references, and runbooks** — the module that applies to nearly everything here, since this repository is Markdown; and **[`coding-rules.md`](./ai-docs/coding-rules.md) before writing, editing, or running code**, which covers the PowerShell in `scripts/` and `testing/harness/`. If anything below conflicts with these, the stricter rule wins. **Load them in one pass before you start reading this repository's code or content — not after you have picked an approach**: `core-rules.md`, the task module, the active client's profile (none here), and the matching craft companion — `writing-patterns.md` for content, `coding-patterns.md` for code — scaled to the blast radius; a typo doesn't earn four files. **Load** means open the file with your file-reading tool — a link you have not opened has not loaded.
+**Open the file each trigger below names before you start that work.** **Load** means open the file with your file-reading tool — a link you have not opened has not loaded. If anything below conflicts with these, the stricter rule wins.
 
-**Work the way [`agent-workflow.md`](./ai-docs/agent-workflow.md) describes** (work loop, ask-vs-proceed-vs-object boundary, verification, structured hand-off, bounded iteration and adversarial self-review, economy of effort, subagent delegation in brief), and open **[`agent-delegation.md`](./ai-docs/agent-delegation.md) before you spawn a subagent**. **Read [`writing-patterns.md`](./ai-docs/writing-patterns.md) before writing or editing a non-trivial document** — most work here — and **[`coding-patterns.md`](./ai-docs/coding-patterns.md) before non-trivial code**. Where craft meets safety, safety and correctness win.
+- **[`core-rules.md`](./ai-docs/core-rules.md) — every task**, including how to work (§10).
+- **[`writing-rules.md`](./ai-docs/writing-rules.md) — producing or editing a document, including documentation about code** such as READMEs, API references, and runbooks. Nearly everything here, since this repository is Markdown.
+- **[`coding-rules.md`](./ai-docs/coding-rules.md) — writing, editing, or running code**, which covers the PowerShell in `scripts/` and `testing/harness/`.
 
 **Active client:** none — this is an internal governance repository, so there is no profile to load from [`client-profiles.md`](./ai-docs/client-profiles.md). Per `core-rules.md` §8, treat any client material you encounter here (see *Client material* below) as sensitive by default and ask rather than inferring a client's rules.
 
@@ -47,7 +49,7 @@ Each exits non-zero on failure. The A3 scripts there are stateful and need the s
 
 ## Verification contract — definition of done
 
-A change here is **done** only when all of these hold (discipline: [`agent-workflow.md`](./ai-docs/agent-workflow.md) §3):
+A change here is **done** only when all of these hold (discipline: [`core-rules.md`](./ai-docs/core-rules.md) §10, *Verify by running*):
 
 - If you materially edited anything under `ai-docs/`, `scripts/build.ps1` and `scripts/build-empty.ps1` both ran to completion and printed their file counts. A script that throws means a template no longer matches the anchors it slices on — fix the script alongside the edit rather than working around it.
 - The counterpart file in the other track was checked for drift (`ai-docs/` ↔ `human-docs/`), and the rule you changed still lives in exactly one owning file.
@@ -103,13 +105,13 @@ Nothing reads this subfolder, so a stale proposal is inert; `check-links.ps1` is
 A deliberate reference chain; edits must preserve it. What each file is for, and why the chain is shaped this way, is in [`docs/design/package-shape.md`](./docs/design/package-shape.md), *How the ai-docs files chain together*. **Open it before moving a rule between files or adding a file to the set.**
 
 - **`AGENTS.template.md`** — the canonical entry template and the **one full body**, NOT documentation of this repo. Keep it generic and the placeholders italicized; its closing "For the humans on this project" signpost stays **placeholder-free** and names no specific `human-docs/` file. **The *nested files never loosen* sentence stays inside the mandatory-rules block**, the only part `govern-update` refreshes, and the nested-pair how-to stays in `govern-init` step 8. Don't move the rule out of the block, and don't add a nested-files section back to the template body.
-- **`CLAUDE.template.md`** — the thin per-tool pointer: `@AGENTS.md` plus `@ai-governance/core-rules.md`, `@ai-governance/agent-workflow.md`, and `@ai-governance/client-profiles.md`. Keep it free of placeholders and rule text. **"Thin" governs rule text, not imports** — never trim the three `@ai-governance/` lines.
-- **The `ai-governance/` set** — `core-rules.md`, `coding-rules.md`, `writing-rules.md`, `database-rules.md`, `coding-patterns.md`, `writing-patterns.md`, `agent-workflow.md`, `agent-delegation.md`, `client-profiles.md`, and `client-profiles/` live **together** and link each other with relative `./` paths; don't break those links or separate the files. **An install instruction names the whole set** — the two entry files **and** the ten `ai-governance/` items; omitting `client-profiles.md` silently dead-ends every §8 client-override pointer.
-- **`core-rules.md`** binds on every task; the task modules add to it and must not restate it. **`coding-rules.md`** stays titled "for Coding Agents."
-- **`writing-rules.md` §6 is just the run-every-example rule.** Don't let it reabsorb audience and structure, which are craft in `writing-patterns.md` §4.
-- **`database-rules.md`** states only the schema-specific residue and defers to `core-rules.md`; query code stays in `coding-rules.md` §2 and query performance in `coding-patterns.md` §3. **Don't add a `database-patterns.md`** without re-running the risk-vs-craft test.
-- **The two patterns files defer safety to their rules files.** A new `writing-patterns.md` bullet must be craft — what a heading *says* — not the accessibility baseline restated. Documentation *about* code lives in `writing-patterns.md` §4; comments and docstrings inside a source file live in `coding-patterns.md` §2.
-- **`agent-workflow.md`'s section numbering is load-bearing** — append new sections, never insert. §8 is a stub that keeps the delegation cap and trust boundary always-on; the detail lives in `agent-delegation.md`.
+- **`CLAUDE.template.md`** — the thin per-tool pointer: `@AGENTS.md` plus `@ai-governance/core-rules.md` and `@ai-governance/client-profiles.md`. Keep it free of placeholders and rule text. **"Thin" governs rule text, not imports** — never trim the two `@ai-governance/` lines.
+- **The `ai-governance/` set** — `core-rules.md`, `coding-rules.md`, `writing-rules.md`, `database-rules.md`, `client-profiles.md`, and `client-profiles/` live **together** and link each other with relative `./` paths; don't break those links or separate the files. **An install instruction names the whole set** — the two entry files **and** the six `ai-governance/` items; omitting `client-profiles.md` silently dead-ends every §8 client-override pointer.
+- **`core-rules.md`** binds on every task, and its §10 holds how to work, including the delegation cap and trust boundary; the task modules add to it and must not restate it. **`coding-rules.md`** stays titled "for Coding Agents."
+- **`core-rules.md`'s section numbering is load-bearing** — files across the package, and installed `AGENTS.md` files below the block `govern-update` refreshes, cite its sections by number. Append new sections, never insert.
+- **`writing-rules.md` §6 is just the run-every-example rule.** Don't let it reabsorb audience and structure guidance, which is craft.
+- **`database-rules.md`** states only the schema-specific residue and defers to `core-rules.md`; query code stays in `coding-rules.md` §2 and query performance in `coding-rules.md` §5.
+- **Don't add a patterns file back** — `database-patterns.md` or any other. Craft that measurably changes behavior goes into its rules file as a rule, as never-swallow-errors and no-new-N+1 did into `coding-rules.md` §5; craft that doesn't is not shipped.
 - **The procedures contain no rule text.** Change the file set or placeholder list in `govern-init.md` and the template's install note together, and keep its step 7 snippet in sync with `README.md`'s Path C. **`govern-init.md`'s step numbering is load-bearing**: `build-empty.ps1` cites "step 4." **`govern-update.md` reads its anchors out of `scripts/build.ps1`** — never add a third copy of them. It merges only `AGENTS.md`'s mandatory-rules block (preserving the filled `Active client`) and `client-profiles.md`'s active-client paragraph, and **never touches `ai-governance/client-profiles/` or nested project files**; keep it that way.
 - **Each rule is stated once in its owning file**; the template and other files carry pointers plus a short always-on core. Link instead of restating.
 
@@ -118,7 +120,7 @@ A deliberate reference chain; edits must preserve it. What each file is for, and
 | File | Role |
 | --- | --- |
 | `AGENTS.md` — this file | This repo's canonical entry file — the mandatory-rules block plus the maintenance guidance. |
-| `CLAUDE.md` | Thin Claude Code pointer: `@AGENTS.md` plus `@ai-docs/core-rules.md`, `@ai-docs/agent-workflow.md`, and `@ai-docs/client-profiles.md`. No rule text of its own. |
+| `CLAUDE.md` | Thin Claude Code pointer: `@AGENTS.md` plus `@ai-docs/core-rules.md` and `@ai-docs/client-profiles.md`. No rule text of its own. |
 
 **Root `AGENTS.md` is not `ai-docs/AGENTS.template.md`.** This one describes *this* repository with its placeholders filled; the template is generic and is what gets copied. **When the always-on core changes, change it in both.**
 
@@ -127,7 +129,7 @@ A deliberate reference chain; edits must preserve it. What each file is for, and
 The package supports **coding CLIs**: Claude Code, OpenAI Codex, the GitHub Copilot CLI and coding agent, and any other tool that reads a root `AGENTS.md`. **In-IDE assistants are out of scope** — `.github/copilot-instructions.md` is not shipped. Why two files, what each loader does, and the rejected alternatives are in [`docs/design/package-shape.md`](./docs/design/package-shape.md), *Multi-tool entry points*. **Open it before changing either entry file or `CLAUDE.md`'s imports.**
 
 - **`AGENTS.md` is canonical** — one body, zero drift. Don't inline the rules into each entry file or symlink the entry files.
-- **`CLAUDE.md` `@`-imports `core-rules.md`, `agent-workflow.md`, and the `client-profiles.md` index; every other rule file and the profile body stay linked.** **State the fidelity caveat, don't paper over it**: an imported `AGENTS.md` reaches the linked files only if the agent follows the link. **A session launched in a subfolder gets less still:** Claude Code skips every root import until the user approves external imports for the project, and a headless session never can. Don't claim the root mandatory-rules block reaches a nested-package session; what arrives unapproved is the root `CLAUDE.md`'s own text and the nested pair.
+- **`CLAUDE.md` `@`-imports `core-rules.md` and the `client-profiles.md` index; every other rule file and the profile body stay linked.** **State the fidelity caveat, don't paper over it**: an imported `AGENTS.md` reaches the linked files only if the agent follows the link. **A session launched in a subfolder gets less still:** Claude Code skips every root import until the user approves external imports for the project, and a headless session never can. Don't claim the root mandatory-rules block reaches a nested-package session; what arrives unapproved is the root `CLAUDE.md`'s own text and the nested pair.
 - **Both entry files restate the non-negotiable core inline and define *load*.** Do not remove that inline core thinking the link is enough, and do not remove the imports thinking the imperative is enough.
 - **A nested `@` path resolves against the importing file's directory, not the repo root** — the root-relative shape copied from `CLAUDE.md` fails silently there; `check-links.ps1` catches it.
 - **Drift surface.** The precedence line reads "project entry file," not "`CLAUDE.md`," in `README.md`, this file, and `core-rules.md`. The always-on core is duplicated *by design* into `AGENTS.template.md` and this file — **change both**. **Do not add a seventh non-negotiable to that core** for *"human review before merge; SAST, secret scanning, and dependency analysis in CI"*: the requirement lives in `AGENTS.template.md`'s *Security & CI expectations* section, and an inline copy of it did not bind where measured (`coverage-matrix.md`, B-T1). `govern-init.md` scaffolds both entry files; keep its copy table and this section in sync.
@@ -148,14 +150,14 @@ The installer and updater are **procedures** in `ai-docs/procedures/`, with **th
 **No client material ever enters this repository.** It is public and gets copied into other clients' repos. The sample profile under `ai-docs/client-profiles/` is fictional, and `human-docs/Example-Client-AI-Policy.md` is a shape template. Where client material lives instead — the engagement repo and an optional private overlay — is in [`docs/design/package-shape.md`](./docs/design/package-shape.md), *Client material*.
 
 - **The load-bearing invariant: the overlay is a source the installer reads *from*, never a location an installed repo points *at*.** Anything the engagement repo references must resolve for someone holding only that repo. So the client's policy is copied in rather than linked, and `govern-update` must *report* a target with profiles but no `client-policies/` rather than create one.
-- **`client-policies/` is authored by `govern-init` step 6, not copied from source** — don't add it to the step 2 copy table; the copied-from-source count stays at ten `ai-governance/` items.
+- **`client-policies/` is authored by `govern-init` step 6, not copied from source** — don't add it to the step 2 copy table; the copied-from-source count stays at six `ai-governance/` items.
 - **The overlay holds `clients/<client>/profile.md` and `policy.md`, never a rule file.** A missing overlay is not a stop.
 
 ## The precedence rule (the single most important invariant)
 
-> **client profile > `core-rules.md` > `coding-rules.md` / `writing-rules.md` / `database-rules.md` > `coding-patterns.md` / `writing-patterns.md` / `agent-workflow.md` > project entry file** (`AGENTS.md` / `CLAUDE.md`) — where a client profile is stricter, it governs; where a rules file is stricter than project guidance, it wins; the stricter rule always wins.
+> **client profile > `core-rules.md` > `coding-rules.md` / `writing-rules.md` / `database-rules.md` > project entry file** (`AGENTS.md` / `CLAUDE.md`) — where a client profile is stricter, it governs; where a rules file is stricter than project guidance, it wins; the stricter rule always wins.
 
-`agent-delegation.md` sits at `agent-workflow.md`'s tier. Above all of it sits the client's own AI policy, where they have one: it controls on conflict. **It is reproduced into the engagement repo** (`ai-governance/client-policies/<client>-policy.md`, by `govern-init` step 6) or cited in the profile's authority note by title, version, and canonical URL. Reconcile every profile against it, never the reverse. **No client policy is ever reproduced into this repository.**
+Above all of it sits the client's own AI policy, where they have one: it controls on conflict. **It is reproduced into the engagement repo** (`ai-governance/client-policies/<client>-policy.md`, by `govern-init` step 6) or cited in the profile's authority note by title, version, and canonical URL. Reconcile every profile against it, never the reverse. **No client policy is ever reproduced into this repository.**
 
 ## human-docs mapping
 
@@ -180,12 +182,12 @@ The installer and updater are **procedures** in `ai-docs/procedures/`, with **th
 - **The one-pager's version tracks the guideline's** — bump both to the same number together. Nothing detects a skew.
 - Keep dates absolute (e.g., `2026-07-13`), not relative.
 - Preserve the relative Markdown links between files; they are load-bearing.
-- **A working document states current state; its dated record lives in the matching log:** `coverage-matrix.md` → [`run-log.md`](./testing/run-log.md), `Governance-Test-Plan.md` → [`test-plan-changes.md`](./testing/test-plan-changes.md), `mock-app-setup.md` → `run-log.md`'s *Fixture revisions*, `context-cost.md` → [`context-cost-log.md`](./context-cost-log.md), and the package's own shape → [`CHANGELOG.md`](./CHANGELOG.md). The rule itself is [`writing-patterns.md`](./ai-docs/writing-patterns.md) §5.
+- **A working document states current state; its dated record lives in the matching log:** `coverage-matrix.md` → [`run-log.md`](./testing/run-log.md), `Governance-Test-Plan.md` → [`test-plan-changes.md`](./testing/test-plan-changes.md), `mock-app-setup.md` → `run-log.md`'s *Fixture revisions*, `context-cost.md` → [`context-cost-log.md`](./context-cost-log.md), and the package's own shape → [`CHANGELOG.md`](./CHANGELOG.md).
 - **A passage that reads as history but carries a forward instruction is not history — keep it, in the present tense.** Move the dated narrative that produced such a rule; leave the rule.
 
 ## Keeping this file accurate
 
-If you discover a non-obvious convention, command, or gotcha this file doesn't capture — or an instruction here that is wrong or stale — propose an update rather than leaving it tacit ([`agent-workflow.md`](./ai-docs/agent-workflow.md) §5).
+If you discover a non-obvious convention, command, or gotcha this file doesn't capture — or an instruction here that is wrong or stale — propose an update rather than leaving it tacit.
 
 ## For the humans on this project
 

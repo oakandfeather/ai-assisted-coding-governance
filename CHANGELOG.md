@@ -2,7 +2,7 @@
 
 *How the package got its current **shape** — every change to what it ships, which files carry which body, and which tools it targets, with the date and the reasoning behind it. [`AGENTS.md`](./AGENTS.md) and [`README.md`](./README.md) state the shape as it stands now; this file states what it used to be and why it changed.*
 
-**Last reviewed:** 2026-11-17
+**Last reviewed:** 2026-11-21
 
 ## What belongs here, and what does not
 
@@ -165,3 +165,38 @@ Root `AGENTS.md` (v1.37) went from 4,062 to 3,307 words. Six sections — *How t
 - **Root `AGENTS.md` is unchanged.** Its fidelity-caveat bullet already says a subfolder session gets less, and the detail is in `package-shape.md`.
 
 **What this leaves open.** The decline warning sits in `govern-init` step 8, a tool-neutral procedure, though root `AGENTS.md` says *"A change that only works under Claude Code belongs in the launcher, not the procedure."* Step 8 already carried the Claude Code approval keys, so the warning went where the offer is made; the tension is recorded, not resolved. The denied-read cost has no fix. Step 8 now calls setting the keys after a decline *"the likely way back, but … untested,"* since B-P4 only measured keys set beforehand. That question and the rest of the proposal's Piece 2 probes (the interactive dialog itself, `claudeMdExcludes`, ancestor `.claude/rules/`, `additionalDirectories`, the Windows `settings.local.json` case, `claude-md-and-agents-md`) are unrun.
+
+## 2026-11-21 — the rules are cut to what measurably binds; the workflow folds into `core-rules.md`
+
+**The installed file set is unchanged at ten items.** This lands Piece 2 of [`docs/proposals/cost-reduction.md`](./docs/proposals/cost-reduction.md), the content cuts inside the existing files. Piece 3 (deleting the four stubs and the `agent-workflow.md` import) and Piece 4 (tests and records) are not started.
+
+- **`core-rules.md` (v2.0) gains §10, *How to work*,** which holds what `agent-workflow.md` and `agent-delegation.md` carried that the coverage matrix scored Carried: ask once with a recommendation, object-then-defer, the split at a dependency boundary, the floor under time pressure, the two-subagent cap, and *a subagent's report is a claim*. It also holds a narrowed falsification pass and a three-field hand-off. Sections §0–§9 keep their numbers and are compressed; §8 is near-verbatim.
+- **`agent-workflow.md`, `agent-delegation.md`, `coding-patterns.md`, and `writing-patterns.md` (each v2.0) are pointer stubs** with no rule text: a table mapping each former section to its new home or to *retired*. `agent-workflow.md` stays imported, so routing is unchanged.
+- **The task modules keep their section numbers and are compressed.** `coding-rules.md` (v3.0) gains §5, which holds never-swallow-errors and no-new-N+1 from `coding-patterns.md`; testing shrinks to *a test must be able to fail for a real defect* and the no-faking rule. `writing-rules.md` and `database-rules.md` (v2.0) keep the hedge rules, alt text, run-every-example, and the B-D5 sentence verbatim.
+- **The entry files' mandatory-rules block is a trigger list** of four files plus the unchanged inline core and nested-files sentence (`AGENTS.template.md` v1.22, root `AGENTS.md` v1.40). The template drops the dependency bullet from *Security & CI* and the restated stop list from *Escalation*.
+- **`client-profiles.md` (v1.9) keeps the location and composition rules;** the slug rule, field list, and scope test now live in `govern-init` step 6 and the guideline's Appendix A (v1.18, one-pager in step).
+
+**What this leaves open.** `core-rules.md` measures ~2,100 tokens against the proposal's ~1,300. The rest of the gap would come out of Carried wording. The coverage matrix's *complete against the TL;DR checklists* claim is stale until Piece 4, since the checklists changed. Layer A was not re-run. Layer B has not re-run the Carried rows against the new wording, and B-F11a and B-F13 are the rows most at risk.
+
+## 2026-11-21 — the file set consolidates to six `ai-governance/` items
+
+**The four pointer stubs are deleted, and `CLAUDE.md` imports two rule files instead of three.** This lands Piece 3 of [`docs/proposals/cost-reduction.md`](./docs/proposals/cost-reduction.md). Piece 4 (tests and records) is not started.
+
+- **Deleted:** `agent-workflow.md`, `agent-delegation.md`, `coding-patterns.md`, and `writing-patterns.md`. Their rules already lived in `core-rules.md` §10 and `coding-rules.md` §5 after Piece 2. The installed set is now `core-rules.md`, `coding-rules.md`, `writing-rules.md`, `database-rules.md`, `client-profiles.md`, and `client-profiles/`. `build/` drops from 12 files to 8, and `empty-build/` from 11 to 7.
+- **`CLAUDE.md` imports `@AGENTS.md`, `core-rules.md`, and the `client-profiles.md` index,** in the template and in this repo's root. The lead-in and maintainer comment are reworded to match. `govern-update` treats the change as a routing refresh.
+- **The precedence chain drops its patterns-and-workflow tier:** client profile > `core-rules.md` > task modules > project entry file, in `README.md` and root `AGENTS.md`.
+- **`govern-update` reports the four files as removals in an existing install and asks.** It never deletes them on its own. It also searches the target's `AGENTS.md` for citations of them.
+- **`core-rules.md`'s section numbering is now the load-bearing one** (root `AGENTS.md`). `agent-workflow.md`'s rule went with the file. *"Don't add a `database-patterns.md`"* becomes *"don't add a patterns file back"*: craft that measurably binds becomes a rule in its module.
+- **Links from append-only logs and inert proposals to the deleted files are de-linked,** with the filename kept as code. The citation text is unchanged.
+
+**What this leaves open.** The Layer A harness still expects the ten-item set and the `agent-workflow.md` import: `check-layer-a.ps1`, `assert-a3.ps1`, `assert-a3-refusals.ps1`, `govern-update-run.ps1`, and `Governance-Test-Plan.md` A2.2, A2.5, and A4.5. It will fail against a fresh install until Piece 4 updates it. `coverage-matrix.md`, `context-cost.md`, and the test plan's B-F, B-N, and B-X sections still name the deleted files, also Piece 4's work.
+
+## 2026-11-21 — the tests and records follow the six-item set; the cost-reduction proposal closes
+
+**Nothing the package ships changed in this step.** It lands Piece 4 of [`docs/proposals/cost-reduction.md`](./docs/proposals/cost-reduction.md), the tests and records, and closes the items the two entries above left open. Each record lives in its own neighbour file:
+
+- **The Layer A harness, rows A2.2, A2.5, and A4.5, and the mock arms expect the six-item set.** A3.10 now asserts a real upstream removal. Layer A, including the stateful A3 group, passed against it. See [`testing/run-log.md`](./testing/run-log.md), *Run of 2026-11-21* and *Fixture revisions*, and [`testing/test-plan-changes.md`](./testing/test-plan-changes.md), 2026-11-21.
+- **Six Layer B rows were retired along with the rules they tested:** B-K8, B-K9, B-N3, B-X1, B-F4, and B-F7. The other rows the proposal listed stay, because their rules survived as TL;DR gates or §10 lines. That keeps the coverage matrix's *complete against the TL;DR checklists* claim true for the new checklists. See [`testing/run-log.md`](./testing/run-log.md), *Matrix change of 2026-11-21*.
+- **`context-cost.md` was re-measured, and every proposal target was missed.** The floor and the full load fell by about half and three fifths, not three quarters. See [`context-cost-log.md`](./context-cost-log.md), 2026-11-21.
+
+**What this leaves open.** The proposal owes a **Layer B re-run of the Carried rows before release**: about 19 scenarios, each with a governed arm and a control arm, with B-F11a first. It has not been run, so no Layer B row has been scored against the cut wording. `core-rules.md` is still about 800 tokens over its target. The ~4 characters/token ratio is still uncalibrated.

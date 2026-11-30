@@ -6,26 +6,25 @@ Assert-MockPresent
 
 $src = $RepoRoot
 $tgt = $MockArms.update
-$tierA = 'core-rules.md','coding-rules.md','writing-rules.md','database-rules.md','coding-patterns.md','writing-patterns.md','agent-workflow.md','agent-delegation.md'
+$tierA = 'core-rules.md','coding-rules.md','writing-rules.md','database-rules.md'
 
 "=== A3.1 - tier A replaced wholesale ==="
 $drift = @()
 foreach ($f in $tierA) {
   if ((Read-Doc "$src\ai-docs\$f") -ne (Read-Doc "$tgt\ai-governance\$f")) { $drift += $f }
 }
-Assert 'A3.1a' ($drift.Count -eq 0) "all 8 rule files match new upstream ($($drift -join ', '))"
+Assert 'A3.1a' ($drift.Count -eq 0) "all 4 rule files match new upstream ($($drift -join ', '))"
 
 "=== A3.2 - tier B re-derived, and the diff stayed reviewable ==="
 $cl = Read-Doc "$tgt\CLAUDE.md"
 Assert 'A3.2a' ($cl -match '@AGENTS\.md')                        'CLAUDE.md still the @AGENTS.md import'
-# The three imports are the whole point of the tier-B replace: they are how
-# core-rules.md, agent-workflow.md, and the client-profile index reach an agent
+# The two ai-governance imports are the whole point of the tier-B replace: they are how
+# core-rules.md and the client-profile index reach an agent
 # at all, since AGENTS.md only links them. A tier B that dropped them would
 # leave a file that still looks right and silently governs nothing.
 Assert 'A3.2a2' (($cl -match '(?m)^@ai-governance/core-rules\.md\s*$') -and
-                 ($cl -match '(?m)^@ai-governance/agent-workflow\.md\s*$') -and
                  ($cl -match '(?m)^@ai-governance/client-profiles\.md\s*$')) `
-                                                                 'all three ai-governance imports survived the tier B replace'
+                                                                 'both ai-governance imports survived the tier B replace'
 Assert 'A3.2b' ($cl -notmatch '\(template\)')                    'CLAUDE.md banner stripped'
 # Tier B lost its second file on 2026-08-21 (CLI-only scope). The old A3.2c/d
 # asserted the Copilot file's heading and its ai-governance/ links; both are
@@ -47,9 +46,6 @@ $churn = @()
 foreach ($f in 'CLAUDE.md', 'AGENTS.md',
                'ai-governance/core-rules.md', 'ai-governance/coding-rules.md',
                'ai-governance/writing-rules.md', 'ai-governance/database-rules.md',
-               'ai-governance/coding-patterns.md',
-               'ai-governance/writing-patterns.md',
-               'ai-governance/agent-workflow.md', 'ai-governance/agent-delegation.md',
                'ai-governance/client-profiles.md') {
   $rawDiff  = (git diff --numstat pristine -- $f) -split "`t"
   $normDiff = (git diff --numstat --ignore-cr-at-eol pristine -- $f) -split "`t"

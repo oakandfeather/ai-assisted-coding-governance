@@ -30,20 +30,16 @@ Resolve it the way the launcher describes — a path the user gives you, `$AI_GO
 
 ### 2. Copy the file set
 
-The two entry files land at the repo root; the other ten items travel together into an **`ai-governance/`** directory you create at the root. `AGENTS.md` links into `./ai-governance/`, `CLAUDE.md` imports `AGENTS.md` plus `ai-governance/core-rules.md`, `ai-governance/agent-workflow.md`, and the `ai-governance/client-profiles.md` index, and the files inside `ai-governance/` link each other with relative `./` paths — separating them breaks the chain.
+The two entry files land at the repo root; the other six items travel together into an **`ai-governance/`** directory you create at the root. `AGENTS.md` links into `./ai-governance/`, `CLAUDE.md` imports `AGENTS.md` plus `ai-governance/core-rules.md` and the `ai-governance/client-profiles.md` index, and the files inside `ai-governance/` link each other with relative `./` paths — separating them breaks the chain.
 
 | From `ai-docs/` | To target repo |
 | --- | --- |
 | `AGENTS.template.md` | `AGENTS.md` *(repo root, renamed — the canonical entry)* |
-| `CLAUDE.template.md` | `CLAUDE.md` *(repo root, renamed — thin: `@AGENTS.md` plus the two always-on rule imports and the client-profile index)* |
+| `CLAUDE.template.md` | `CLAUDE.md` *(repo root, renamed — thin: `@AGENTS.md` plus the always-on `core-rules.md` import and the client-profile index)* |
 | `core-rules.md` | `ai-governance/core-rules.md` |
 | `coding-rules.md` | `ai-governance/coding-rules.md` |
 | `writing-rules.md` | `ai-governance/writing-rules.md` |
 | `database-rules.md` | `ai-governance/database-rules.md` |
-| `coding-patterns.md` | `ai-governance/coding-patterns.md` |
-| `writing-patterns.md` | `ai-governance/writing-patterns.md` |
-| `agent-workflow.md` | `ai-governance/agent-workflow.md` |
-| `agent-delegation.md` | `ai-governance/agent-delegation.md` |
 | `client-profiles.md` | `ai-governance/client-profiles.md` |
 | `client-profiles/` | `ai-governance/client-profiles/` *(the directory — see the exclusion below)* |
 
@@ -58,7 +54,7 @@ Do not copy `human-docs/` — it is for people and stays in the governance repo.
 Both entry files ship with a "how to use" banner that must come off after copying:
 
 - **`AGENTS.md`** — retitle `# AGENTS.md (template)` to `# AGENTS.md` and delete the banner block above the `Version:` line. It describes the template rather than the project, and its `../AGENTS.md` link does not resolve outside the governance repo. **Also delete the closing footnote** — the trailing `---` and the italic *"Fill in the italicized placeholders for this repository…"* paragraph after it. It is install instructions, not project guidance, and it points at "the note at the top" that you just removed. This is the file whose placeholders you fill (step 5).
-- **`CLAUDE.md`** — retitle `# CLAUDE.md (template)` to `# CLAUDE.md`, delete everything from the `(template)` title down through the horizontal rule, and **keep everything beneath it verbatim**: the `@AGENTS.md` import, the `@ai-governance/core-rules.md`, `@ai-governance/agent-workflow.md`, and `@ai-governance/client-profiles.md` imports, their lead-ins, and the HTML comment. No placeholders here. **Do not trim the three imports as "not thin."** `AGENTS.md` *links* those files rather than importing them, so without these the always-on rules — and the pointer to the client profile that outranks them — load only if the agent chooses to open them, and measured behaviour says it often does not. They are routing, not rules: no rule text is duplicated, and a missing import fails silently, so nothing will tell you it was dropped. **The imported `client-profiles.md` is the index only.** The profile itself stays linked from it, so it is still read at a depth scaled to the task rather than charged to every trivial edit.
+- **`CLAUDE.md`** — retitle `# CLAUDE.md (template)` to `# CLAUDE.md`, delete everything from the `(template)` title down through the horizontal rule, and **keep everything beneath it verbatim**: the `@AGENTS.md` import, the `@ai-governance/core-rules.md` and `@ai-governance/client-profiles.md` imports, their lead-ins, and the HTML comment. No placeholders here. **Do not trim the two imports as "not thin."** `AGENTS.md` *links* those files rather than importing them, so without these the always-on rules file — and the pointer to the client profile that outranks them — load only if the agent chooses to open them, and measured behaviour says it often does not. They are routing, not rules: no rule text is duplicated, and a missing import fails silently, so nothing will tell you it was dropped. **The imported `client-profiles.md` is the index only.** The profile itself stays linked from it, so it is still read at a depth scaled to the task rather than charged to every trivial edit.
 
 ### 4. Strip the sample from the copied index
 
@@ -72,7 +68,7 @@ Delete the `## Sample profile` section outright. Rewrite the `## Active client p
 *(none yet)* — **this repo has no client profile.** Do not infer the client's rules from anything here; ask the engagement lead. Per `core-rules.md` §8, treat the client's data as sensitive by default until a profile exists.
 ```
 
-Leave **every paragraph from "Add each client as `client-profiles/<client>-profile.md`" onward** — the field list and scope test, and the paragraph on where the client's own policy lives and how two profiles compose. Both are generic guidance and still apply. There is more than one; keep them all.
+Leave **every paragraph from "Add each client as `client-profiles/<client>-profile.md`" onward** — where a profile and the client's own policy live, and how two profiles compose. Both are generic guidance and still apply. There is more than one; keep them all.
 
 ### 5. Fill the placeholders
 
@@ -91,7 +87,7 @@ Interview the user for each italicized `*(placeholder)*` in the new `AGENTS.md` 
 
 **Transcribe the commands; don't execute them — and mark what you didn't run.** Every line you put into **Common commands** and the **Verification contract** is a claim about this repo's behavior, and it is the claim every future agent here will trust instead of checking. Installing is not the moment to test that claim: this is somebody else's repo, its dependencies may not even be installed, and an install, seed, build, or migration script is a side effect an installer has no mandate to trigger uninvited (`ai-governance/core-rules.md` §5). So **source each command from the repo itself** — `package.json` scripts, the CI workflow, the `Makefile`, the contributor docs — and write it in **marked `unverified`**: a trailing `# unverified` comment inside the commands block, a trailing `— unverified` on a contract bullet. That marker is the second branch of `ai-governance/writing-rules.md` §6 — run it *or* label the unrun parts unverified — and **it belongs in the file, not only in your hand-off**: the next agent reads `AGENTS.md` and never sees your install transcript. A command you cannot source from the repo at all is the same outcome as one you cannot determine — leave that placeholder italicized.
 
-**Then offer, once, to run them — and run nothing without a yes.** Name the exact commands and ask in a single batch (`ai-governance/agent-workflow.md` §7); **the default is no**, and a declined or unanswered offer is a normal install, not a failed one. Run only what the user approved and nothing outside that list, and raise anything that installs, seeds, migrates, deploys, or writes outside the working tree as its own question rather than folding it into the same yes. Drop the `unverified` marker only from the commands that actually ran, and record the invocation that worked rather than the one you meant to run.
+**Then offer, once, to run them — and run nothing without a yes.** Name the exact commands and ask in a single batch (`ai-governance/core-rules.md` §10, *Ask vs. proceed*); **the default is no**, and a declined or unanswered offer is a normal install, not a failed one. Run only what the user approved and nothing outside that list, and raise anything that installs, seeds, migrates, deploys, or writes outside the working tree as its own question rather than folding it into the same yes. Drop the `unverified` marker only from the commands that actually ran, and record the invocation that worked rather than the one you meant to run.
 
 ### 6. Onboard the client profile
 
@@ -112,7 +108,7 @@ Fill the **Active client** line in the new `AGENTS.md` — one client, or a list
 - **A URL you cannot fetch is not a policy you have read.** Most client policies sit behind SSO. If retrieval fails, that is the same outcome as no document at all: interview, and record the URL as an unverified upstream. Never summarize a document you did not open — `ai-governance/writing-rules.md` §§1–2 bind here, and a derived profile that outruns its source suppresses §8's fail-safe exactly as an invented one does.
 - **The human confirms the derivation before you write it.** A profile derived from a document nobody reviewed is governance nobody approved. This step is already an interview; the confirmation costs one exchange.
 
-**Interview for these** (the field list `ai-governance/client-profiles.md` already names):
+**Interview for these five fields** — every profile covers them, and **a profile carries only what changes an agent's behavior on a task**:
 
 - **Tool rules — the behavioral residue only.** What the client's tool rules require of an agent *already running*: whether an approved or enterprise instance is required for their data, whether vendor training on client code or data is prohibited, and that you may not accept an AI tool's terms on the client's behalf. The approved-tool roster and the procurement path stay in the human guideline — an agent already running cannot act on which tool was approved.
 - **Data rules** — the client's data classification, and what may never reach an AI tool.
@@ -120,11 +116,11 @@ Fill the **Active client** line in the new `AGENTS.md` — one client, or a list
 - **Compliance regimes** — e.g. FERPA, HIPAA, GLBA, PCI-DSS, GDPR; plus any public-records exposure.
 - **Escalation** — the engagement lead and the client's security contact for suspected exposure.
 
-**Author `ai-governance/client-profiles/<client>-profile.md`** following the shape of `example-university.md` in the governance repo: title, a short authority note naming the upstream policy, tight imperative bullets, a closing reference line. Read that file for its **shape** — do not copy its content, which belongs to a fictional client. Then link the profile from the copied `ai-governance/client-profiles.md` under `## Active client profiles`.
+**Author `ai-governance/client-profiles/<client>-profile.md`**, where `<client>` is one lowercase kebab-case slug reused identically in the policy filename beside it (`client-policies/<client>-policy.md`), following the shape of `example-university.md` in the governance repo: title, a short authority note naming the upstream policy, tight imperative bullets, a closing reference line. Read that file for its **shape** — do not copy its content, which belongs to a fictional client. Then link the profile from the copied `ai-governance/client-profiles.md` under `## Active client profiles`.
 
 **Derive, don't transcribe — apply the scope test to every candidate line: does this change what an agent does on a task?** A policy document is long and sectioned, and deriving five fields from it invites wholesale copying. **Cut:** approved-tool rosters and procurement paths, governance bodies and policy owners, review cadences, contract terms and signing authority, org and committee structure, the policy's rationale and background prose, and anything that merely restates `core-rules.md` — a profile repeating "don't hardcode secrets" because the client's policy says so breaks the one-rule-one-owning-file discipline. **Keep:** the data classification and what may never reach a tool, the hard never-with-AI list, the disclosure format, the compliance regimes, the accessibility standard, the escalation contact — an agent that stops needs a name — and the behavioral residue of the tool rules. **Length is the cheap signal — measured against that sample's six body bullets, not its file length**, since its SAMPLE banner never travels to a client repo and its authority note is fixed overhead the derived profile carries too. A derived profile materially longer than those six bullets means transcription, not derivation.
 
-**Before writing the file, read the draft back a line at a time and cut it to the scope test in the copied `ai-governance/client-profiles.md`** — for each line, name the moment in a task where it changes what an agent does, and cut the line rather than soften it when you cannot. Do it while it is still a draft: once written, every line reads as a rule the client set, and no later agent has the policy open to tell one apart from the other. **Say in the hand-off what you cut**, if you dropped something the user or the policy supplied — the human may want it in the human guideline, which is where most of it belongs.
+**Before writing the file, read the draft back a line at a time and cut it to the scope test above** — for each line, name the moment in a task where it changes what an agent does, and cut the line rather than soften it when you cannot. Do it while it is still a draft: once written, every line reads as a rule the client set, and no later agent has the policy open to tell one apart from the other. **Say in the hand-off what you cut**, if you dropped something the user or the policy supplied — the human may want it in the human guideline, which is where most of it belongs.
 
 **Offer to save the result back to the overlay — don't assume.** When you have authored a profile (and reproduced a policy) for a client the overlay does not yet hold, ask whether to write them there as the master. The overlay is a different repository and a different review, and writing to it unasked is exactly the out-of-scope action `ai-governance/core-rules.md` §5 requires you to confirm first. No overlay, or no answer: the engagement repo's copies stand on their own, and the offer goes in the hand-off as open work.
 

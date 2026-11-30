@@ -2,7 +2,7 @@
 
 *The scripted half of [`../Governance-Test-Plan.md`](../Governance-Test-Plan.md). Layer A is mechanical and belongs in the verification contract, so it has to be fast enough that people actually run it.*
 
-**Version:** 1.3 · **Last reviewed:** 2026-08-05 · **Review cycle:** Alongside any substantive change to `ai-docs/`.
+**Version:** 1.4 · **Last reviewed:** 2026-11-21 · **Review cycle:** Alongside any substantive change to `ai-docs/`.
 
 ---
 
@@ -85,6 +85,18 @@ A new file in `ai-docs/` fails **louder and differently**, so it reads as a defe
 - **Model the new file's line endings on an already-installed sibling** (`core-rules.md`) rather than the OS default, or it lands as the odd one out and A2.9c records the mismatch.
 
 The runner handles an added file as of the `writing-patterns.md` change — it prints `ADDED` in the plan and writes the file on `-Apply`. Before that it threw on `Read-Doc` of a file the target didn't have.
+
+### When you have *removed* a rule file
+
+A file dropped from `ai-docs/` makes `check-layer-a.ps1` throw at A2.8: it tries to read the file from `empty-build/`, which no longer has it. Do these steps in order:
+
+1. **Take the file out of the same three hardcoded lists**, plus `assert-a3.ps1`'s A3.2e churn list, which names every installed file.
+2. **Run the updater against the `governed` and `unconfigured` arms.** Its plan reports the file as `REMOVED upstream` and never deletes it. That is the procedure's never-auto-delete rule, so `-Apply` leaves the file in place.
+3. **Delete the file from both arms by hand.** The arms stand in for a fresh install, and a fresh install does not have it.
+4. **Search each arm's `AGENTS.md` for the file's name**, including the project-owned sections below the mandatory-rules block that `govern-update` never touches. Repoint any citation to wherever the rule now lives.
+5. **Re-sync `entryfiles-only`, then commit and retag** as above.
+
+**Leave the file in `…-update/`.** An aged install that still holds a retired file is what A3.10 now asserts against: the removal is reported, and the file is not deleted.
 
 ## Two traps these scripts exist to avoid
 
