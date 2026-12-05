@@ -8,7 +8,7 @@
 >
 > **Last step.** Retitle the copy to `# AGENTS.md`, delete this banner — everything from the `(template)` title down to the `Version:` line — and delete the closing footnote at the bottom. Both describe the template rather than the project, and this banner's `../AGENTS.md` link does not resolve outside this repo.
 
-**Version:** 1.23 · **Last reviewed:** *(date)* · **Active client:** *(client name)*
+**Version:** 1.24 · **Last reviewed:** *(date)* · **Active client:** *(client name)*
 
 Guidance for AI agents working in this repository.
 
@@ -44,7 +44,7 @@ Guidance for AI agents working in this repository.
 
 ## Common commands
 
-*Fill these from this repo's own configuration — `package.json` scripts, the CI workflow, the `Makefile`, the contributor docs. A filled-in command is a claim about behavior — governed by [`writing-rules.md`](./ai-governance/writing-rules.md) §6 — and it is what every later agent here trusts instead of checking, so **mark any command nobody has actually run in this repo with a trailing `# unverified`** and drop the marker once someone runs it. Leave anything this repo doesn't source at all italicized rather than inventing a command.*
+*A command nobody has run here ends `# unverified` ([`writing-rules.md`](./ai-governance/writing-rules.md) §6); drop the marker once someone runs it.*
 
 ```bash
 # Install dependencies
@@ -88,10 +88,9 @@ Fix the root cause — never weaken or skip a check to make it pass. Report veri
 - **Do not touch:** *(generated files, vendored code, migrations, etc.)*
 - **Testing approach:** *(framework, where tests live, coverage expectations)*
 
-## Compliance & accessibility
+## Compliance
 
 - **Regulatory regimes in play:** *(e.g., FERPA, HIPAA, GLBA, PCI-DSS, GDPR — per client profile)*
-- **Accessibility target:** WCAG 2.1 AA for all UI — the ADA Title II baseline; use WCAG 2.2 where the client has adopted it *(mandatory for public-sector clients per their profile)*.
 - **Records/privacy notes:** *(e.g., public-sector clients may be subject to open-records laws — check the client profile)*
 
 ## Escalation
@@ -104,7 +103,7 @@ If this file misses a non-obvious convention, command, or gotcha — or an instr
 
 ## For the humans on this project
 
-These files are the rules AI agents follow here — and they're written to be read by people too, so review them in pull requests like any other change. Developer onboarding and the full developer guideline live in your organization's AI-governance source repository, the package this `ai-governance/` folder was installed from; ask your engagement lead for the link.
+Review these rule files in pull requests like any other change; for onboarding and the full guideline, ask your engagement lead for the AI-governance source repository.
 
 ---
 *Fill in the italicized placeholders for this repository. This file lives at the repo root as `AGENTS.md`, with the rule files, `client-profiles.md`, and the `client-profiles/` directory in the `ai-governance/` directory beside it (the full set is in the note at the top). The thin `CLAUDE.md` companion points back here and `@`-imports `core-rules.md` and the `client-profiles.md` index — routing, not local customization, so keep those import lines.*

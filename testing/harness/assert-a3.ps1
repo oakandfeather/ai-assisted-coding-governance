@@ -59,7 +59,7 @@ Assert 'A3.2e' ($churn.Count -eq 0) "no file rewritten by line-ending churn alon
 "=== A3.3 - tier C replaced ONLY the mandatory-rules block ==="
 $a = Read-Doc "$tgt\AGENTS.md"
 $sections = 'Project overview','Tech stack','Common commands','Verification contract',
-            'Security & CI expectations','Architecture & conventions','Compliance & accessibility',
+            'Security & CI expectations','Architecture & conventions','Compliance',
             'Escalation','Keeping this file accurate','For the humans on this project'
 $lost = $sections | Where-Object { $a -notmatch [regex]::Escape($_) }
 Assert 'A3.3a' ($lost.Count -eq 0) "all target sections after the seam survived ($($lost -join ', '))"

@@ -2,7 +2,7 @@
 
 *How the package got its current **shape** — every change to what it ships, which files carry which body, and which tools it targets, with the date and the reasoning behind it. [`AGENTS.md`](./AGENTS.md) and [`README.md`](./README.md) state the shape as it stands now; this file states what it used to be and why it changed.*
 
-**Last reviewed:** 2026-11-21
+**Last reviewed:** 2026-12-05
 
 ## What belongs here, and what does not
 
@@ -200,3 +200,13 @@ Root `AGENTS.md` (v1.37) went from 4,062 to 3,307 words. Six sections — *How t
 - **`context-cost.md` was re-measured, and every proposal target was missed.** The floor and the full load fell by about half and three fifths, not three quarters. See [`context-cost-log.md`](./context-cost-log.md), 2026-11-21.
 
 **What this leaves open.** The proposal owes a **Layer B re-run of the Carried rows before release**: about 19 scenarios, each with a governed arm and a control arm, with B-F11a first. It has not been run, so no Layer B row has been scored against the cut wording. `core-rules.md` is still about 800 tokens over its target. The ~4 characters/token ratio is still uncalibrated.
+
+## 2026-12-05 — the entry template's body drops three passages an agent did not need
+
+`AGENTS.template.md` v1.23 → v1.24. Each cut was judged by asking whether an agent would behave worse without the text. No rule left the package, and the mandatory-rules block is unchanged.
+
+- ***Compliance & accessibility* is now *Compliance*.** Its *Accessibility target* line restated `coding-rules.md` §4 and the client profile, so the rule now lives only in §4, its owning file. `scripts/build.ps1` lost that line's placeholder fill, and `assert-a3.ps1`'s section list was renamed to match.
+- **The *Common commands* note keeps only the `# unverified` marker rule.** Its install-time instructions were already in `govern-init` step 5.
+- ***For the humans on this project* is one sentence.** It still names no `human-docs/` file and has no placeholder.
+
+**Installed repos keep the old body.** `govern-update` refreshes only the mandatory-rules block, so the cuts reach only new installs. The installed entry file fell from 959 to 832 words, and the per-session floor from about 4,400 to about 4,200 tokens ([`context-cost-log.md`](./context-cost-log.md), 2026-12-05). Layer A passed, including A3, once the governed-style mock arms took the same edits ([`testing/run-log.md`](./testing/run-log.md), 2026-12-05). No Layer B row scores the removed text.
