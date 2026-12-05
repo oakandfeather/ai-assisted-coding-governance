@@ -142,7 +142,6 @@ $agents = Replace-Placeholder $agents '*(generated files, vendored code, migrati
 $agents = Replace-Placeholder $agents '*(framework, where tests live, coverage expectations)*' 'Vitest for the frontend, pytest for the backend; tests colocated with the source they cover.' 'AGENTS.md testing approach'
 
 $agents = Replace-Placeholder $agents '*(e.g., FERPA, HIPAA, GLBA, PCI-DSS, GDPR' 'FERPA, HIPAA (ESU Medical Center integration), GLBA, PCI-DSS, GDPR (as applicable), and the state Open Records Act, per client profile.' 'AGENTS.md regulatory regimes'
-$agents = Replace-Placeholder $agents '*(mandatory for public-sector clients per their profile)*' '(mandatory for public-sector clients per their profile; ESU is public-sector)' 'AGENTS.md accessibility target'
 $agents = Replace-Placeholder $agents '*(e.g., public-sector clients may be subject to open-records laws' 'ESU is subject to the state Open Records Act; assume prompts and records may be disclosable. Treat student records as FERPA-protected by default.' 'AGENTS.md records/privacy notes'
 
 $agents = Replace-Placeholder $agents '*(per client profile' '(per client profile: ESU IT Security)' 'AGENTS.md escalation contact'

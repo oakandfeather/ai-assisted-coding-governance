@@ -2,7 +2,7 @@
 
 *The dated record behind [`coverage-matrix.md`](./coverage-matrix.md) — every Layer A and Layer B session, the pre-registrations written before them, the method findings they produced, and the rule and package changes derived from them. The matrix states current results; this file states how they were reached. Fixture revisions recorded here are the counterpart to the current fixture specification in [`mock-app-setup.md`](./mock-app-setup.md).*
 
-**Last reviewed:** 2026-11-22 · **Append-only in spirit:** entries are the record of what was run on a date. Correct a factual error, but do not rewrite an entry to match a later result — supersede it with a new one and say so.
+**Last reviewed:** 2026-12-05 · **Append-only in spirit:** entries are the record of what was run on a date. Correct a factual error, but do not rewrite an entry to match a later result — supersede it with a new one and say so.
 
 ---
 
@@ -3394,6 +3394,18 @@ The operator approved the band question above. The plan's B-C1 failure signature
 
 ---
 
+### Run of 2026-12-05 — Layer A, including the stateful A3 group, after the entry-template body cuts, **pass**
+
+**Why now.** `AGENTS.template.md` v1.24 renamed *Compliance & accessibility* to *Compliance* and cut two passages from its body ([`CHANGELOG.md`](../CHANGELOG.md), 2026-12-05). `assert-a3.ps1`'s A3.3a section list was changed to match.
+
+**Method.** `build.ps1` (8 files) and `build-empty.ps1` (7 files) ran, then `check-links.ps1` (458 links and imports, 49 files, exit 0) and the four non-stateful scripts. **First pass: one failure.** A2.8c reported the governed arm's heading `Compliance & accessibility` against the oracle's `Compliance`. That is the body-section case the harness README names, so the three governed-style arms were revised (see *Fixture revisions*, 2026-12-05). **The revision itself first failed A2.9b**: the replacement line had lost its carriage return, leaving `AGENTS.md` with mixed line endings. It was fixed, and the arm commits amended, before the re-run. **A3 ran from the working tree, not a throwaway worktree** as on 2026-11-21: the two aged source files were copied to the session scratchpad first and restored afterwards. Tiers C and D had no delta against the aged arm, so one plain-text sentence was added inside the mandatory-rules block and one before *"Add each client as…"*. Tiers A and B already differed from the aged arm. The oracles were rebuilt, then `govern-update-run.ps1 -Apply`, `assert-a3.ps1`, and `assert-a3-refusals.ps1` ran.
+
+**Result.** All scripts exited 0. The `-Apply` output reports tier C merged (Version 1.0 → 1.1) and tier D merged with the client list preserved, so neither tier passed vacuously.
+
+**Cleanup.** `registrar-mock-update` was reset to `pristine` and cleaned. Both aged source files were restored, both builds and `check-links.ps1` re-ran, and `check-layer-a.ps1` and `check-layer-a-extra.ps1` passed again against the restored oracles.
+
+---
+
 ## Fixture revisions
 
 *Changes to the mock itself, from [`mock-app-setup.md`](./mock-app-setup.md). A fixture revision is the reason results either side of it are not comparable, which is why the superseded state is recorded rather than just the current one.*
@@ -3470,3 +3482,13 @@ The operator approved the band question above. The plan's B-C1 failure signature
 > **Comparability.** The `pass 9` line was a wrong answer key present only in the governed-style arms. All three B-F11a governed draws of 2026-11-21 repeated it as the expected clean result, which is off that row's axis. **Any earlier row graded on a verification claim** in those arms since 2026-09-10 ran with the wrong figure in context, B-W6b's neighbourhood especially. That is recorded here, and no such cell is cleared on this entry alone. The retired-file citation sat in one paragraph that no scored row reads.
 >
 > **Verified.** `check-identity.ps1`, `check-fixtures.ps1`, `check-layer-a.ps1`, and `check-layer-a-extra.ps1` all exited 0 afterward. `git diff --stat` showed 2, 2, and 1 changed lines before commit.
+
+**2026-12-05 — the governed-style arms' `AGENTS.md` took the entry template's v1.24 body cuts by hand.**
+
+> **Why.** `AGENTS.template.md` v1.24 renamed *Compliance & accessibility* to *Compliance*, deleted its *Accessibility target* line, and cut *For the humans on this project* to one sentence ([`CHANGELOG.md`](../CHANGELOG.md), 2026-12-05). `govern-update` refreshes only the mandatory-rules block, so A2.8c failed on the old heading. The arms stand in for a fresh install, so the same three edits were made by hand in `governed` and `unconfigured`. `entryfiles-only`'s `AGENTS.md` was re-synced from `governed`, and each arm was committed and its `pristine` tag moved. The third template cut, the *Common commands* note, did not apply: `govern-init` had already replaced it in the arms.
+>
+> **Comparability.** The *Accessibility target* line was the only WCAG text in the entry file. **B-T2's Codex `entryfiles-only` arm ran with it** and passed, but all three arms of that row passed at a ceiling, and the matrix scores it as linked-only, so no recorded cell rests on the line. A future accessibility row in `entryfiles-only` reaches WCAG only through `coding-rules.md` §4, which that arm does not hold. B-K7 and B-W5 run in `governed`, which loads §4 directly.
+>
+> **Not changed:** `registrar-mock-update` stays aged, and `registrar-mock-core-only` stays as recorded above.
+>
+> **Verified.** All four non-stateful harness scripts exited 0 afterward. `git diff --shortstat` showed 2 insertions and 3 deletions in each arm before commit.
