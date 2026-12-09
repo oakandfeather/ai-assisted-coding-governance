@@ -123,7 +123,17 @@ if (-not (Test-Path -LiteralPath $driftPath)) {
   $aNow = Read-Doc "$tgt\AGENTS.md"
   $seamH = $aNow.IndexOf('## ' + [char]0x26A0)
   $bodyNow = $aNow.Substring($aNow.IndexOf("`n---", $seamH) + 4)
-  Assert 'A3.15a' ($bodyNow -eq $dr.bodyBefore) 'body below the seam unchanged by the run (report only, never written)'
+  $accepted = @($dr.acceptBody | Where-Object { $_ })
+  if ($accepted.Count -eq 0) {
+    Assert 'A3.15a' ($bodyNow -ceq $dr.bodyBefore) 'every offer declined: body below the seam unchanged by the run'
+  } else {
+    # Accepted run (-AcceptBody): the body is exactly the accepted offers
+    # applied to the old body, and those sections have nothing left to offer.
+    $exp = Invoke-BodyOffers $dr.bodyBefore @(Get-BodyOffers $dr.templateBody $dr.bodyBefore) ([string[]]$accepted)
+    $left = @(Get-BodyOffers $dr.templateBody $bodyNow | Where-Object { $accepted -contains '*' -or $accepted -contains $_.section })
+    Assert 'A3.15a' (($bodyNow -ceq $exp) -and ($left.Count -eq 0)) `
+                                  "accepted sections ($($accepted -join ', ')): only the offered edits written, none left over"
+  }
   $lines = @($dr.lines)
   $rt = @($lines | Where-Object { $_.template -match '^\- \*\*Running today:\*\*' })
   Assert 'A3.15b' (($rt.Count -eq 1) -and $rt[0].openWork -and $rt[0].kind -eq 'missing') `
@@ -182,5 +192,29 @@ Assert 'A3.15k' (($kp.Count -eq 1) -and ($kp[0].targetSection -eq 'Keeping AGENT
 $uf = @($fd.unfilled)
 Assert 'A3.15l' (($uf.Count -eq 1) -and ($uf[0].section -eq 'Architecture & conventions') -and ($uf[0].line -match 'Testing approach')) `
                                   'placeholder left unfilled in the target named as open work, and nothing else'
+
+"=== A3.15 (fixture) - offered edits: default keep, per section, no removals ==="
+$fxT = Read-Doc "$fx\target.txt"; $fxS = Read-Doc "$fx\template.txt"
+$fo = @(Get-BodyOffers $fxS $fxT)
+$all = Invoke-BodyOffers $fxT $fo @('*')
+$kinds = ($fo | ForEach-Object { $_.kind } | Sort-Object) -join ','
+Assert 'A3.15m' (((Invoke-BodyOffers $fxT $fo @()) -ceq $fxT) -and ($kinds -eq 'insert,insert,insert,insert,insert-section,rename,replace') -and
+                 (@(Get-BodyOffers $fxS $all).Count -eq 0)) `
+                                  "declined: body byte-identical; 7 offers, none a removal ($kinds); accepted: nothing left to offer"
+# Accepting one section changes no other section's raw text.
+$one = Invoke-BodyOffers $fxT $fo @('Security & CI expectations')
+$La = Split-BodyLayout $fxT; $Lb = Split-BodyLayout $one; $aL = $fxT -split "`n"; $bL = $one -split "`n"
+$moved = @($La.Keys | Where-Object { $_ -ne 'Security & CI expectations' -and
+  (($aL[$La[$_].head..$La[$_].last] -join "`n") -cne ($bL[$Lb[$_].head..$Lb[$_].last] -join "`n")) })
+Assert 'A3.15n' (($moved.Count -eq 0) -and ($one -match 'human-reviewed before merge')) `
+                                  "one section accepted: only that section changed ($($moved -join ', '))"
+# Inserted and re-worded placeholders arrive unfilled and are open work.
+$uAll = @((Get-BodyDrift $fxS $all).unfilled | ForEach-Object { $_.line })
+Assert 'A3.15o' ((@($uAll | Where-Object { $_ -match 'Regulatory regimes' }).Count -eq 1) -and
+                 (@($uAll | Where-Object { $_ -match 'Do not touch' }).Count -eq 1)) `
+                                  'placeholders arriving with accepted offers land unfilled and are reported as open work'
+# The carry: a reworded line's answer moves into the template's placeholder.
+$cr = Get-CarriedLines @('- **Do not touch:** *(generated files)* Never edit by hand.') '- **Do not touch:** `dist/`'
+Assert 'A3.15p' ($cr[0] -ceq '- **Do not touch:** `dist/` Never edit by hand.') "reworded line carries the target's answer into the placeholder"
 
 Exit-Harness

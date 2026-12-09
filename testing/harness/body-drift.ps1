@@ -36,31 +36,52 @@ function ConvertTo-BodyUnit([string]$u) {
   $u -replace '\*\*([^*]+?)\*\*:', '**$1:**'
 }
 
-function Split-BodySections([string]$body) {
+# Sections with their raw layout: the heading's line index, the last non-blank
+# line (code blocks included), and each unit's normalized text and line span.
+# The offers below write by span; the comparison reads only the text.
+function Split-BodyLayout([string]$body) {
+  $lines = $body -split "`n"
   $secs = [ordered]@{}; $cur = $null; $inFence = $false; $unit = $null
   # Dot-sourced (". $flush") so it runs in this function's scope.
   $flush = {
-    if ($null -ne $unit -and $null -ne $cur) { [void]$secs[$cur].Add((ConvertTo-BodyUnit $unit)) }
+    if ($null -ne $unit -and $null -ne $cur) {
+      $unit.text = ConvertTo-BodyUnit $unit.text; [void]$secs[$cur].units.Add($unit)
+    }
     $unit = $null
   }
-  foreach ($line in ($body -split "`n")) {
-    if ($line -match '^\s*```') { . $flush; $inFence = -not $inFence; continue }
-    if ($inFence) { continue }
+  for ($i = 0; $i -lt $lines.Count; $i++) {
+    $line = $lines[$i]
+    if ($line -match '^\s*```') { . $flush; $inFence = -not $inFence; if ($null -ne $cur) { $secs[$cur].last = $i }; continue }
+    if ($inFence) { if ($null -ne $cur) { $secs[$cur].last = $i }; continue }
     if ($line -match '^## (.+?)\s*$') {
-      . $flush; $cur = $Matches[1]; $secs[$cur] = New-Object System.Collections.ArrayList; continue
+      . $flush; $cur = $Matches[1]
+      $secs[$cur] = [ordered]@{ head = $i; last = $i; units = New-Object System.Collections.ArrayList }
+      continue
     }
     $t = $line.Trim()
     if (-not $t -or $t -eq '---') { . $flush; continue }
     if ($null -eq $cur) { continue }
+    $secs[$cur].last = $i
     # A list marker, a sub-heading or a table row always starts a new unit;
     # anything else continues the open one (a wrapped paragraph or list item).
     if (($t -match '^[-*+]\s+') -or ($t -match '^#') -or ($t -match '^\|') -or ($null -eq $unit)) {
-      . $flush; $unit = $t
+      . $flush
+      $unit = [ordered]@{ text = $t; start = $i; end = $i; list = [bool]($t -match '^[-*+]\s+') }
     } else {
-      $unit = "$unit $t"
+      $unit.text = "$($unit.text) $t"; $unit.end = $i
     }
   }
   . $flush
+  $secs
+}
+
+function Split-BodySections([string]$body) {
+  $L = Split-BodyLayout $body; $secs = [ordered]@{}
+  foreach ($k in $L.Keys) {
+    $a = New-Object System.Collections.ArrayList
+    foreach ($u in $L[$k].units) { [void]$a.Add($u.text) }
+    $secs[$k] = $a
+  }
   $secs
 }
 
@@ -155,4 +176,112 @@ function Get-BodyDrift([string]$tmplBody, [string]$tgtBody) {
     }
   }
   $drift
+}
+
+# ---- Piece 2: offered edits (govern-update.md step 5) ----------------------
+# Each finding becomes an offer, grouped by template section. Nothing is
+# applied unless its section is accepted: Invoke-BodyOffers with no accepted
+# section returns the body unchanged. There are no removal offers - a line the
+# template dropped cannot be told from a line the project added.
+
+# The target unit a template unit corresponds to: a wildcard match, else the
+# unit sharing its lead-in. A placeholder-only template unit matches anything,
+# so it is never an anchor.
+function Find-Counterpart([string]$sText, $tSec) {
+  if (Test-PlaceholderOnly $sText) { return $null }
+  $p = Get-LinePattern $sText
+  foreach ($u in $tSec.units) { if ($u.text -match $p) { return $u } }
+  $li = Get-LeadIn $sText
+  if ($li) { foreach ($u in $tSec.units) { if ((Get-LeadIn $u.text) -eq $li) { return $u } } }
+  $null
+}
+
+# The template's raw lines for a reworded unit, with the target's answer carried
+# into the placeholder that directly follows the lead-in. An empty answer, or a
+# placeholder anywhere else, stays unfilled: open work, never a guess.
+function Get-CarriedLines([string[]]$raw, [string]$tText) {
+  $joined = $raw -join "`n"
+  $m = [regex]::Match($joined, '^(\s*[-*+] )?\*\*[^*]+?(?::\*\*|\*\*:)\s*(\*\(.*?\)\*)')
+  if (-not $m.Success) { return ,$raw }
+  $answer = ($tText -replace '^(?:- )?\*\*[^*]+?:\*\*\s*', '').Trim()
+  if (-not $answer) { return ,$raw }
+  $g = $m.Groups[2]
+  ,(($joined.Substring(0, $g.Index) + $answer + $joined.Substring($g.Index + $g.Length)) -split "`n")
+}
+
+function Get-BodyOffers([string]$tmplBody, [string]$tgtBody) {
+  $drift = Get-BodyDrift $tmplBody $tgtBody
+  $SL = Split-BodyLayout $tmplBody; $TL = Split-BodyLayout $tgtBody
+  $sLines = $tmplBody -split "`n"; $tLines = $tgtBody -split "`n"
+  $offers = New-Object System.Collections.ArrayList
+  foreach ($e in $drift.lines) {
+    $sSec = $SL[$e.section]; $tSec = $TL[$e.targetSection]
+    $sIdx = -1
+    for ($j = 0; $j -lt $sSec.units.Count; $j++) { if ($sSec.units[$j].text -eq $e.template) { $sIdx = $j; break } }
+    $su = $sSec.units[$sIdx]
+    $raw = [string[]]$sLines[$su.start..$su.end]
+    if ($e.kind -eq 'reworded') {
+      $tu = @($tSec.units | Where-Object { $_.text -eq $e.target })[0]
+      $new = Get-CarriedLines $raw $tu.text
+      [void]$offers.Add([ordered]@{ section = $e.section; kind = 'replace'; start = $tu.start; end = $tu.end + 1
+        lines = $new; old = [string[]]$tLines[$tu.start..$tu.end]; order = $sIdx; list = $su.list })
+      continue
+    }
+    # Insert beside the nearest template neighbour the target has: after the
+    # one before it, else before the one after it. With neither, a section's
+    # first unit goes under the heading and any other at the section's end.
+    $pos = $null
+    for ($j = $sIdx - 1; $j -ge 0 -and $null -eq $pos; $j--) {
+      $c = Find-Counterpart $sSec.units[$j].text $tSec; if ($c) { $pos = $c.end + 1 } }
+    for ($j = $sIdx + 1; $j -lt $sSec.units.Count -and $null -eq $pos; $j++) {
+      $c = Find-Counterpart $sSec.units[$j].text $tSec; if ($c) { $pos = $c.start } }
+    if ($null -eq $pos) { $pos = if ($sIdx -eq 0) { $tSec.head + 1 } else { $tSec.last + 1 } }
+    [void]$offers.Add([ordered]@{ section = $e.section; kind = 'insert'; start = $pos; end = $pos
+      lines = $raw; old = @(); order = $sIdx; list = $su.list })
+  }
+  foreach ($r in $drift.renamed) {
+    $h = $TL[$r.target].head
+    [void]$offers.Add([ordered]@{ section = $r.template; kind = 'rename'; start = $h; end = $h + 1
+      lines = @("## $($r.template)"); old = @($tLines[$h]); order = -1; list = $false })
+  }
+  # A template-only section goes in whole, before the next template heading
+  # the target has, else at the end of the body.
+  $sKeys = @($SL.Keys)
+  $mapT = @{}; foreach ($k in $sKeys) { if ($TL.Contains($k)) { $mapT[$k] = $k } }
+  foreach ($r in $drift.renamed) { $mapT[$r.template] = $r.target }
+  $lastT = ($TL.Values | ForEach-Object { $_.last } | Measure-Object -Maximum).Maximum
+  foreach ($h in $drift.headingsOnlyInTemplate) {
+    $pos = $lastT + 1
+    for ($j = [array]::IndexOf($sKeys, $h) + 1; $j -lt $sKeys.Count; $j++) {
+      if ($mapT.ContainsKey($sKeys[$j])) { $pos = $TL[$mapT[$sKeys[$j]]].head; break } }
+    [void]$offers.Add([ordered]@{ section = $h; kind = 'insert-section'; start = $pos; end = $pos
+      lines = [string[]]$sLines[$SL[$h].head..$SL[$h].last]; old = @(); order = [array]::IndexOf($sKeys, $h); list = $false })
+  }
+  $offers.ToArray()  # items, not a wrapped list: callers collect with @()
+}
+
+# Apply the offers of the accepted sections ('*' accepts all) and return the
+# new body. Bottom-up, so earlier spans stay valid; at one position a replace
+# or rename goes first, then inserts in template order.
+function Invoke-BodyOffers([string]$tgtBody, $offers, [string[]]$accept) {
+  $acc = @($offers | Where-Object { $accept -contains '*' -or $accept -contains $_.section })
+  if ($acc.Count -eq 0) { return $tgtBody }
+  $lines = New-Object System.Collections.Generic.List[string]
+  $lines.AddRange([string[]]($tgtBody -split "`n"))
+  $sorted = $acc | Sort-Object @{ Expression = { $_.start }; Descending = $true },
+                               @{ Expression = { if ($_.kind -in 'replace','rename') { 0 } else { 1 } } },
+                               @{ Expression = { $_.order }; Descending = $true }
+  foreach ($o in $sorted) {
+    $ins = New-Object System.Collections.Generic.List[string]; $ins.AddRange([string[]]$o.lines)
+    if ($o.kind -like 'insert*') {
+      $prev = if ($o.start -gt 0) { $lines[$o.start - 1] } else { '' }
+      $next = if ($o.start -lt $lines.Count) { $lines[$o.start] } else { '' }
+      $listy = '^\s*[-*+]\s|^\s+\S'
+      if ($prev.Trim() -and -not ($o.list -and $prev -match $listy)) { $ins.Insert(0, '') }
+      if ($next.Trim() -and -not ($o.list -and $next -match '^\s*[-*+]\s')) { $ins.Add('') }
+    }
+    $lines.RemoveRange($o.start, $o.end - $o.start)
+    $lines.InsertRange($o.start, $ins)
+  }
+  $lines -join "`n"
 }

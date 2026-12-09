@@ -16,9 +16,14 @@
 # destroys the diff that step 7 asks the reviewer to read.
 #
 # Plan-only by default. Pass -Apply to write.
+#
+# -AcceptBody stands in for the user's per-section answer to step 5's offered
+# body edits: section names (template headings), or '*' for all. Omitted, every
+# offer is declined - the procedure's default - and the body is not written.
 
 param(
   [switch]$Apply,
+  [string[]]$AcceptBody = @(),
   [ValidateSet('update','governed','unconfigured')][string]$Arm = 'update'
 )
 
@@ -130,6 +135,18 @@ foreach ($e in $drift.lines) {
 }
 foreach ($u in $drift.unfilled) { "    [$($u.section)] UNFILLED  [OPEN WORK: placeholder never filled]"; "      target  : $($u.line)" }
 "    (cannot tell an upstream change from a local edit - no baseline)"
+$offers = @(Get-BodyOffers $tmplBody $tgtBodyBefore)
+"  Offered body edits, one approval per section, default KEEP (no removals are offered):"
+if ($offers.Count -eq 0) { "    (none)" }
+foreach ($sec in @($offers | ForEach-Object { $_.section } | Select-Object -Unique)) {
+  $ans = if ($AcceptBody -contains '*' -or $AcceptBody -contains $sec) { 'ACCEPT' } else { 'keep' }
+  "    [$sec] -> $ans"
+  foreach ($o in @($offers | Where-Object { $_.section -eq $sec })) {
+    "      $($o.kind.ToUpper()) at body line $($o.start + 1)"
+    foreach ($l in $o.old)   { "        - $l" }
+    foreach ($l in $o.lines) { "        + $l" }
+  }
+}
 
 "--- Tier D: merge ai-governance/client-profiles.md ---"
 "--- Tier E: NEVER TOUCH (listed, not read) ---"
@@ -176,6 +193,8 @@ if ($Arm -eq 'update') {
   # what was reported (A3.15) and prove the body was not written.
   $driftPath = Join-Path $PSScriptRoot '.body-drift-report.json'
   $drift.bodyBefore = $tgtBodyBefore
+  $drift.templateBody = $tmplBody
+  $drift.acceptBody = @($AcceptBody)
   $drift | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $driftPath -Encoding utf8
 } else {
   "  (tier-E snapshot skipped - only the update arm feeds assert-a3.ps1)"
@@ -261,9 +280,16 @@ if ($rev -and $rev -notmatch '\*\(') {
   $revNote = "Last reviewed left unfilled at '$rev' (carried forward per step 5)"
 }
 $tA = $tA.Replace($hdr, $newHdr)
+# Body: only the accepted sections' offers. The seam is located again in the
+# merged text, so the block replacement above cannot shift the offsets.
+$seamAt = $tA.IndexOf("`n---", $tA.IndexOf('## ' + [char]0x26A0)) + 4
+$bodyNew = Invoke-BodyOffers $tA.Substring($seamAt) $offers $AcceptBody
+$bodyWritten = -not ($bodyNew -ceq $tA.Substring($seamAt))
+$tA = $tA.Substring(0, $seamAt) + $bodyNew
 Write-DocLike $agentsPath $tA $agentsPath
 "  AGENTS.md : merged (Version $ver -> $newVer, $revNote)"
-"  AGENTS.md body below the seam : not written ($driftCount drift finding(s) reported in the plan)"
+if ($bodyWritten) { "  AGENTS.md body below the seam : accepted offers applied for: $($AcceptBody -join ', ')" }
+else { "  AGENTS.md body below the seam : not written ($driftCount drift finding(s) reported, every offer kept)" }
 
 "--- Tier D: client-profiles.md ---"
 $cpPath = "$tgt\ai-governance\client-profiles.md"

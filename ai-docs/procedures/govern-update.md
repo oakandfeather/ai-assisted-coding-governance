@@ -39,7 +39,7 @@ Adopt `build.ps1`'s failure posture too — **if an anchor is not found in the f
 | --- | --- | --- |
 | **A — verbatim** | `ai-governance/core-rules.md`, `coding-rules.md`, `writing-rules.md`, `database-rules.md` | Replace wholesale from source. |
 | **B — banner-stripped** | `CLAUDE.md` | Re-derive from the template (slice the banner per step 2), then replace — but diff first, and gate it separately. See below. |
-| **C — merge** | `AGENTS.md` | Replace **only** the mandatory-rules block; compare the body below it and report, never write. See step 5. |
+| **C — merge** | `AGENTS.md` | Replace **only** the mandatory-rules block; compare the body below it, report, and offer edits section by section, writing only what the user accepts. See step 5. |
 | **D — merge** | `ai-governance/client-profiles.md` | Preserve the active-client paragraph. See step 6. |
 | **E — never touch** | `ai-governance/client-profiles/*.md`, `ai-governance/client-policies/*.md`, and any nested `AGENTS.md` / `CLAUDE.md` below the repo root | Leave alone entirely. Report as untouched. |
 
@@ -68,7 +68,7 @@ Adopt `build.ps1`'s failure posture too — **if an anchor is not found in the f
 
 Show the user what will change before changing it: per file, whether it is identical, updated, added, or removed, and for updated files the `Version:` / `Last reviewed:` delta from their headers. Those header fields are the readable narrative of what moved; content comparison is what actually detects it, so **trust the content diff, not the version number** — an upstream edit that forgot to bump its version still needs to land.
 
-Then apply with **one approval per tier, not per file.** Tier A goes as a single batch — four full rule-file diffs are unreadable, and a gate nobody reads is not a safety measure. Tier B gets its own gate (it may hold appended local content), and tiers C and D are merges, so each gets its own gate and its own diff.
+Then apply with **one approval per tier, not per file.** Tier A goes as a single batch — four full rule-file diffs are unreadable, and a gate nobody reads is not a safety measure. Tier B gets its own gate (it may hold appended local content), and tiers C and D are merges, so each gets its own gate and its own diff. The one exception is the `AGENTS.md` body below the seam, which is asked about section by section (step 5).
 
 Note that without an install manifest there is no baseline, so "the target differs from the source" is genuinely ambiguous: it may be an upstream change or a deliberate local edit. Treat every difference as needing confirmation, and say plainly that you cannot tell the two apart.
 
@@ -102,7 +102,7 @@ Then, because you materially edited a governed document: set `Last reviewed` in 
 
 A blanket "no placeholders may survive" check is wrong here, and gets this backwards: it would refuse to deliver current safety rules to precisely the repos that are least configured.
 
-**Then compare the body below the seam, and report what differs. Write nothing there.** The sections below the seam are the target's, but some of their lines are the package's own wording around the filled placeholders. When upstream changes that wording (a new prompt line, a reworded instruction, a renamed section), the block merge never carries it, so this comparison is the only way the repo finds out.
+**Then compare the body below the seam, report what differs, and offer each difference as an edit. Write nothing there without the user's yes for that section.** The sections below the seam are the target's, but some of their lines are the package's own wording around the filled placeholders. When upstream changes that wording (a new prompt line, a reworded instruction, a renamed section), the block merge never carries it, so this comparison is the only way the repo finds out.
 
 - **Take both bodies.** The incoming body is the template after its seam, with the closing footnote sliced off per step 2. The target's body is everything after its own seam.
 - **Split both at their `## ` headings.** A heading on only one side is a finding. It may have been added, renamed or retired upstream, or added by the project, and you cannot tell which.
@@ -114,6 +114,15 @@ A blanket "no placeholders may survive" check is wrong here, and gets this backw
 - **List every target line that still holds a `*(…)*` placeholder**, code blocks included. The wildcard means an unfilled line matches its template line, so the comparison above never reports it. An unfilled placeholder is open work whether or not anything drifted.
 
 Report the findings in step 7. A missing template line that carries a placeholder and opens with a bold lead-in no target line in that section has is a prompt the project has never answered, so name it as open work. A placeholder line without a lead-in may be answered in older wording, so report it like any other finding.
+
+**Then offer each finding as an edit, one approval per section, and default to keep.** Show every offer in a section as the exact lines it would remove and add, and ask once for that section. A section the user does not clearly accept is left byte for byte as it was. This is a separate gate from the block merge, so a declined body never holds up the rules.
+
+- **A missing template line** is offered as an insertion beside its nearest neighbour in the template that the target has: after the one before it, otherwise before the one after it. With neither, a section's first line goes directly under the heading, and any other goes at the section's end. Take the template's wording as it stands, including its line breaks.
+- **A reworded line** is offered as a replacement of the target's line by the template's. When the template's first placeholder directly follows the lead-in, put the target's text after its lead-in into that placeholder, so the project's answer survives. If the answer is empty, or the placeholder sits anywhere else, leave the placeholder unfilled rather than guess.
+- **A heading only in the template** is offered as the whole template section, inserted before the next template heading the target has, or at the end of the body. Where it sits in a slot with other one-sided headings, say that it may duplicate one of them under another name.
+- **A likely rename** is offered as a heading change to the template's wording. The section's text stays the project's.
+- **Never offer a removal.** A line or a section found only in the target looks the same as the project's own addition, so it is not offered for deletion, even when it is a line the template has dropped.
+- **Every placeholder an accepted offer brings in arrives unfilled** and is open work. Do not fill it in during the update: that is `govern-init`'s interview, not a merge.
 
 ### 6. Tier D — merge `ai-governance/client-profiles.md`
 
@@ -132,7 +141,7 @@ Report, per tier:
 
 - **Updated** — which files, with their `Version:` deltas.
 - **Merged** — for `AGENTS.md` and `client-profiles.md`: what was replaced, and explicitly **what was preserved** (the active-client value, the project sections, the client list, and any legacy header field the current template no longer defines). State that the placeholder check passed.
-- **Body drift** — for `AGENTS.md` below the seam, the step 5 findings, section by section: the template's current wording beside the target's, any heading found on one side only, and each likely rename. Say that nothing below the seam was changed, and that you cannot tell an upstream change from a local edit. Name each missing placeholder line, and each unfilled placeholder in the target, as open work. If nothing differs, say the body matches the template.
+- **Body drift** — for `AGENTS.md` below the seam, the step 5 findings, section by section: the template's current wording beside the target's, any heading found on one side only, and each likely rename. Then say which sections' offers were accepted and which were kept, and that nothing else below the seam changed. Say that you cannot tell an upstream change from a local edit. Name each missing placeholder line, each unfilled placeholder in the target, and each placeholder an accepted offer brought in, as open work. If nothing differs, say the body matches the template.
 - **Untouched** — name `ai-governance/client-profiles/` and `ai-governance/client-policies/` and their files explicitly, and any nested `AGENTS.md` / `CLAUDE.md` files. Reviewers need to see that client content was not in scope. If the target has profiles but no `client-policies/`, report that as open work here too (see tier E).
 - **Still unconfigured** — if the target's `Active client` or its active-profiles paragraph was unfilled, say so plainly. The rules are now current, but the repo has no client profile, so `core-rules.md` §8's sensitive-by-default governs until someone authors one. This is open work, not a clean result.
 - **Added / removed upstream** — including anything you refused to delete and why.

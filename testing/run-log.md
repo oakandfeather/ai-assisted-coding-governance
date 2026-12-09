@@ -3544,6 +3544,18 @@ Run to the pre-registration above, with no deviation in method. Both probes pass
 
 **Falsification.** With the normalization disabled, A3.15f, g and j failed, with 6 findings where 4 were expected. So the fixture checks detect the fix and do not pass by construction. The first A3.15h failed on the shipped code: a single hit unrolled to a dictionary, whose `.Count` is its key count. That was a test defect, fixed before the run above.
 
+### Run of 2026-12-09 — body drift Piece 2: renames, unfilled placeholders, offered edits; Layer A (A3.1–A3.15p): **pass**
+
+**Why.** Piece 2 of `docs/proposals/update-body-drift.md` changed `ai-docs/procedures/govern-update.md` step 5, so Layer A was owed, A3 included. It landed in two commits: first the two read-only gaps recorded for Piece 2, then the offered edits.
+
+**Method.** `build.ps1` (8 files), `build-empty.ps1` (7 files), `check-links.ps1` (505 links, exit 0), and the four stateless harness scripts, all green. For A3 the four aging files were changed in place, one delta per tier plus the body delta, with the Edit tool. A first attempt with `sed` stripped the files' CRLF endings and applied no delta, so it was restored and redone. Then two cycles against the update arm, each from `pristine`: `govern-update-run.ps1 -Apply` with every body offer declined, and `-Apply -AcceptBody '*'` with every offer accepted. Each was followed by `assert-a3.ps1` and `assert-a3-refusals.ps1`. Afterwards the arm was reset to `pristine`, the four files restored with `git checkout`, the oracles rebuilt, and the four stateless scripts were green again.
+
+**Result.** Both cycles passed 37 of 37 in `assert-a3.ps1`, and `assert-a3-refusals.ps1` passed both times. The arm's `Compliance & accessibility` is now reported as a likely rename of `Compliance`, not as two one-sided headings, so A3.15c was rewritten to expect that. The update arm reported 10 findings. Declined, the body was unchanged. Accepted, the body was exactly the offers applied, and nothing was left to offer. The aged *Do not touch* line kept the arm's answer, with the new template text after it, and the file kept its CRLF endings. On the fixture, the rename alone in its slot (*Keeping this file accurate*) was paired and compared, and *Compliance*, which shares its slot with the added *Deployment*, was not. The one unfilled placeholder was reported. There were 7 offers, none of them a removal. Accepting one section changed no other, and the inserted placeholders arrived unfilled and were reported.
+
+**Falsification.** With pairing disabled, the fixture gave 0 renames and 4 line findings, so A3.15i, j and k would fail. With the per-section accept filter forced to accept everything, the declined body was no longer identical and one accepted section changed others, so A3.15m and n would fail. Both checks detect the feature and do not pass by construction.
+
+**Two defects found during the run, both fixed before the results above.** A3.15k read the first hit of a pipeline that unrolled a single dictionary, the same trap as A3.15h's. `Get-BodyOffers` returned its list wrapped in an array, so `@()` saw one object instead of seven, and A3.15m failed. It now emits the items. Separately, a diagnostic `Select-Object -First 1` stopped the runner's pipeline partway through, which showed up as false A3.5 failures. That was a defect in how the harness was invoked, not in the harness itself.
+
 ---
 
 ## Fixture revisions

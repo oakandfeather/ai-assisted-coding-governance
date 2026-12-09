@@ -1,8 +1,10 @@
 # Proposal — `govern-update` reports, and offers, upstream changes to the `AGENTS.md` body
 
-**Version:** 1.1 · **Last reviewed:** 2026-12-09 · **Status:** **Piece 1 implemented 2026-12-09; Piece 2 proposed, not implemented** · **Review cycle:** None until Piece 2 lands or is declined.
+**Version:** 1.2 · **Last reviewed:** 2026-12-09 · **Status:** **Superseded — implemented 2026-12-09 (Piece 1 and Piece 2)** · **Review cycle:** None; kept as the record of the argument.
 
-> **Piece 1 landed 2026-12-09, and this text is deliberately not edited to match what shipped.** [`CHANGELOG.md`](../../CHANGELOG.md), entry of 2026-12-09, holds the record, including one narrowing: a missing placeholder line is open work only when it has a lead-in the target lacks. A3.15 grades against the mock's naturally aged body plus one body delta, not the fixture described under *Verification*. Everything about Piece 2 below still describes a change that has not been made.
+> **Piece 1 landed 2026-12-09, and this text is deliberately not edited to match what shipped.** [`CHANGELOG.md`](../../CHANGELOG.md), entry of 2026-12-09, holds the record, including one narrowing: a missing placeholder line is open work only when it has a lead-in the target lacks. A3.15 grades against the mock's naturally aged body plus one body delta, not the fixture described under *Verification*.
+
+> **Piece 2 landed the same day, also recorded in `CHANGELOG.md` rather than here.** It differs from the text below in one narrowing and two additions. **No removal is offered**: decision 3's removal offer cannot be built, because Piece 1 never detects a dropped line. A dropped line looks the same as a project's own addition. The two additions close gaps found while testing Piece 1: a likely rename is paired and compared, and an unfilled placeholder is reported as open work.
 
 ---
 
