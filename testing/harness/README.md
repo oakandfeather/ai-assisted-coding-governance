@@ -2,7 +2,7 @@
 
 *The scripted half of [`../Governance-Test-Plan.md`](../Governance-Test-Plan.md). Layer A is mechanical and belongs in the verification contract, so it has to be fast enough that people actually run it.*
 
-**Version:** 1.4 · **Last reviewed:** 2026-11-21 · **Review cycle:** Alongside any substantive change to `ai-docs/`.
+**Version:** 1.8 · **Last reviewed:** 2026-12-09 · **Review cycle:** Alongside any substantive change to `ai-docs/`.
 
 ---
 
@@ -40,15 +40,24 @@ Each exits 0 on success and non-zero on any failure, so they work as gates.
 | B | `ai-docs/CLAUDE.template.md`, **below** the banner | A3.2 |
 | C | `ai-docs/AGENTS.template.md`, **inside** the mandatory-rules block | A3.3–A3.6 |
 | D | `ai-docs/client-profiles.md`, the **"Add each client as…"** paragraph | A3.7 |
+| C, body | `ai-docs/AGENTS.template.md`, **below** the seam: append plain text after the placeholder on a bold lead-in line, e.g. `**Do not touch:**` | A3.15e (reworded), and the answer carried into it on an accepted run. The rest of A3.15 needs no aging, because the arm's body is already older than the template |
 
 Then rebuild the oracles and run:
 
 ```powershell
 .\govern-update-run.ps1              # plan only - writes nothing
-.\govern-update-run.ps1 -Apply       # applies, and snapshots tier E
-.\assert-a3.ps1                      # A3.1-A3.8
+.\govern-update-run.ps1 -Apply       # applies, declines every body offer, snapshots tier E
+.\assert-a3.ps1                      # A3.1-A3.8, A3.15
 .\assert-a3-refusals.ps1             # A3.6 mirror, A3.9-A3.12
 ```
+
+**The accepted half of A3.15 is a second cycle.** Reset the arm, then run `.\govern-update-run.ps1 -Apply -AcceptBody '*'` and `.\assert-a3.ps1` again. `-AcceptBody` stands in for the user's per-section yes to step 5's offered body edits; it takes section names, or `'*'` for all. A3.15a then asserts that the body is exactly the accepted offers applied, with nothing left to offer, rather than that it is unchanged.
+
+`assert-a3.ps1`'s **A3.15f–p** need no aging and no arm: they grade the body-drift matcher in `body-drift.ps1` against the frozen pair in `fixtures/body-drift/`. `template.txt` is a copy of the template body as of 2026-12-09, and `target.txt` is that body filled for ESU and then edited the way a project would. **Leave the pair frozen when the template moves** — its findings are fixed so they can be asserted exactly. Change it only to add a case, and update A3.15f–p in the same change. The files are `.txt` so that `check-links.ps1` does not resolve the links they quote.
+
+**A3.16 adds a third frozen file, `base.txt`: the template the fixture target was installed from.** It differs from `template.txt` in five places. It lacks the *Each command* paragraph. It has older *Keeping* wording, and an older placeholder on the *Conventions* line, which is a rewording and must not be listed as dropped. It carries a *Feature flags* line and a *Deployment* section that the template later dropped. A3.16 grades `Get-BodyDrift` and `Get-BodyOffers` with it as the base. Freeze it under the same rule as the pair.
+
+**The runner reads the arm's `ai-governance/package-baseline.md`** and takes the base templates from the named commit with `git show`. The update arm predates the baseline and has none, so A3 runs without one, and the runner declines the offer to write one. To try the baseline path by hand, write a `package-baseline.md` into the arm that names a commit from before the arm's body went stale, run the plan, then reset the arm.
 
 Afterwards, reset the arms and discard the scratch branch:
 
@@ -75,7 +84,7 @@ git add -A; git commit -m "Refresh installed governance to upstream (govern-upda
 
 Distinguishing the two cases matters: a check that was **green before your edit and red after** is never staleness. A2.8e in particular oracles the tier-C mandatory-rules block that `govern-update` merges, so an edit inside `AGENTS.template.md`'s mandatory-rules block turns it red until the arms are refreshed — expected, but only alongside a deliberate refresh, never worked around.
 
-**Adding or removing a section in `AGENTS.template.md`'s body is the one change the updater cannot carry.** `govern-update` replaces only the mandatory-rules block, so after the refresh A2.8c still reports a heading-sequence mismatch: the arms stand in for a *fresh* install, and a fresh install's sections have changed. Paste an added section from the template into the `governed` and `unconfigured` arms' `AGENTS.md` by hand, or delete a removed one from both, keeping each file's line endings, before re-syncing `entryfiles-only` and committing. A removal left undone fails A2.8c, which names the leftover heading.
+**Removing a section from `AGENTS.template.md`'s body is the one change the updater cannot carry here.** Its plan reports the leftover heading, but `govern-update` offers a removal only with an install baseline, and the arms have none, so after the refresh A2.8c still reports a heading-sequence mismatch: the arms stand in for a *fresh* install, and a fresh install's sections have changed. Delete the section from the `governed` and `unconfigured` arms' `AGENTS.md` by hand, keeping each file's line endings, before re-syncing `entryfiles-only` and committing. A removal left undone fails A2.8c, which names the leftover heading. **An added section** is offered: pass its heading to `-AcceptBody` on those two refreshes, and leave the arms' other body offers declined unless you mean to take them.
 
 ### When you have *added* a rule file, not just edited one
 

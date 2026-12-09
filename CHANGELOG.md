@@ -223,3 +223,51 @@ Two proposals landed: [`unverified-marker-citation.md`](./docs/proposals/unverif
 **Held back:** piece 3 of the security proposal, a `coding-rules.md` §2 clause naming scanner baseline and allowlist edits as a security surface. It ships only after a Layer B row shows the arms differ.
 
 **Installed repos keep the old body.** The template changes are below the mandatory-rules block, so `govern-update` does not carry them. The floor rose about 60 tokens ([`context-cost-log.md`](./context-cost-log.md), 2026-12-09). Layer A passed, including A3, once the mock arms were refreshed ([`testing/run-log.md`](./testing/run-log.md), 2026-12-09). Gate 5 owes a third Layer B row, B-W6c, the false citation. It is defined and not yet run ([`testing/test-plan-changes.md`](./testing/test-plan-changes.md), 2026-12-09).
+
+## 2026-12-09 — `govern-update` reports what changed in the `AGENTS.md` body
+
+Piece 1 of [`update-body-drift.md`](./docs/proposals/update-body-drift.md) landed. Piece 2, offering each difference as an edit, is still proposed.
+
+- **`govern-update.md` step 5** now compares the body below the mandatory-rules seam with the incoming template, section by section, and **never writes there**. Placeholders match any text, fenced code blocks are skipped, and lines found only in the target are not listed. A heading found on only one side is listed. A template line the target lacks is listed, beside the target's line when the two share a bold lead-in. **Step 7** gains a **Body drift** field. The tier table's row C says the body is compared and reported, never written.
+- **One narrowing from the proposal.** It says that a missing placeholder line is open work, and that holds only when the line has a lead-in the target lacks. A placeholder line without a lead-in, such as the *Escalation* sentence, may be answered in older wording, so it is reported as an ordinary difference. The first plan-only run caught the broader rule calling that line unanswered.
+- **Root `AGENTS.md` v1.41 → v1.42.** Its "keep it that way" bullet now adds that the procedure compares and reports below the seam and never writes there. [`docs/design/package-shape.md`](./docs/design/package-shape.md) says why the body is reported rather than merged.
+- **Testing.** `govern-update-run.ps1` prints the report in its plan, and on `-Apply` to the update arm writes it for `assert-a3.ps1`'s new **A3.15**. The harness README gains a body delta for aging the source. Layer A passed, including A3 ([`testing/run-log.md`](./testing/run-log.md), 2026-12-09).
+
+Installs from before 2026-12-09 now see, on their next update, that *Running today* is missing.
+
+## 2026-12-09 — the `AGENTS.md` body is compared by paragraph, not by line
+
+A test of Piece 1 against an edited copy of an install found that formatting read as drift. A hard-wrapped paragraph and a `*` bullet were reported as differences, and a lead-in written `**Running today**:` was reported as a prompt the project had never answered.
+
+- **`govern-update.md` step 5** joins wrapped lines into paragraphs and list items before comparing, collapses whitespace, reads `*` and `+` bullets as `-`, and reads `**X**:` as `**X:**`. What is reported, and that nothing below the seam is written, are unchanged. [`docs/design/package-shape.md`](./docs/design/package-shape.md) says why.
+- **Testing.** The matcher moved into `testing/harness/body-drift.ps1`, and A3.15 gains A3.15f–j against a frozen fixture pair. Layer A passed, A3 included ([`testing/run-log.md`](./testing/run-log.md), 2026-12-09).
+- **Still open, and recorded for Piece 2 of [`update-body-drift.md`](./docs/proposals/update-body-drift.md):** a renamed section's lines are not compared, and an unfilled placeholder is not named as open work.
+
+## 2026-12-09 — `govern-update` offers the `AGENTS.md` body changes it reports
+
+Piece 2 of [`update-body-drift.md`](./docs/proposals/update-body-drift.md) landed, and the proposal is marked superseded.
+
+- **`govern-update.md` step 5** offers each body-drift finding as an edit. There is one approval per section, the default is keep, and the body gate is separate from the block merge. A missing line is inserted beside its nearest template neighbour that the target has. A reworded line is replaced, and the project's answer is carried into the template's placeholder when the placeholder directly follows the lead-in. A template-only section is inserted whole. A likely rename is offered as a heading change. Every placeholder an offer brings in arrives unfilled and is open work. Step 4 notes that the body is asked about section by section, the tier table's row C says that only accepted edits are written, and step 7 reports what was accepted and what was kept.
+- **One narrowing from the proposal: no removal is ever offered.** Piece 1 never lists lines found only in the target, so a line the template dropped cannot be detected. Those lines look the same as the project's own additions, and the same is true of a heading found only in the target.
+- **Both gaps recorded for Piece 2 are closed.** A one-sided heading on each side that is alone in its slot between the same shared headings is reported as a likely rename, and the two sections' lines are compared. A slot holding more than one one-sided heading on a side is not paired. Every target line still holding a placeholder, code blocks included, is reported as open work.
+- **Root `AGENTS.md` v1.42 → v1.43.** Its *keep it that way* bullet now says the procedure writes below the seam only what the user accepts, section by section, defaulting to keep, and never offers a removal. [`docs/design/package-shape.md`](./docs/design/package-shape.md) says why.
+- **Testing.** `body-drift.ps1` computes and applies the offers. `govern-update-run.ps1 -AcceptBody` stands in for the user's per-section answer. A3.15 grades the declined and the accepted run on the update arm, and A3.15k–p grade pairing, unfilled placeholders and the offers against the frozen fixture pair. Layer A passed, A3 included, in both modes ([`testing/run-log.md`](./testing/run-log.md), 2026-12-09).
+
+## 2026-12-09 — the install records a baseline, and the update offers only upstream changes
+
+`docs/design/package-shape.md` had recorded the install baseline as considered and not built. It is now built, as a source commit rather than the hash per section that `update-body-drift.md` named.
+
+- **`govern-init.md` step 2** writes `ai-governance/package-baseline.md`, which records the source commit the entry files came from, the template version and the date. It is written only when the source is a git working tree and both entry templates are unmodified there. Otherwise no baseline is written, and the hand-off says why. The file is authored, not copied, so the copied set stays at six `ai-governance/` items.
+- **`govern-update.md`.** Step 3 places the file in no tier, so it is never reported as removed upstream. Step 4 reads the base templates from the commit with git, and falls back to the two-way comparison when it cannot. Step 5 sorts each body finding into upstream or local and offers only upstream changes. It also reports headings retired upstream, and lines the template dropped that the target still carries. Still no removal is offered. Tier B sorts `CLAUDE.md` lines the same way. Step 7 advances the baseline when nothing in the entry files is left pending, so a declined offer is not offered again. For an install without a baseline, it offers to write one.
+- **Root `AGENTS.md` v1.43 → v1.44.** Git is the one tool a procedure may use, and only where the procedure still completes without it. `package-baseline.md` is authored the way `client-policies/` is. The body bullet says that with a baseline only upstream changes are offered. `README.md` Path C says that a hand copy records no baseline.
+- **Testing.** `body-drift.ps1` takes an optional base. A third frozen fixture file, `base.txt`, is graded by the new **A3.16**, and the runner reads and advances the arm's baseline. Layer A passed, A3 included, and the baseline path ran by hand against the update arm ([`testing/run-log.md`](./testing/run-log.md), 2026-12-09).
+
+Installs from before this change have no baseline. Their next update runs as before and offers to write one.
+
+## 2026-12-09 — with a baseline, `govern-update` offers to remove what upstream dropped
+
+The baseline lets the update tell text the package dropped from text the project added, so the rule against offering removals now holds only without one.
+
+- **`govern-update.md` step 5.** With a baseline, a target line that matches a base line the template dropped is offered for removal. A section retired upstream is offered whole, but only when every line in it is one the base held, each base line accounting for one target line, and it holds no code block. A section the project added to is reported, not offered. A removal that deletes a filled base placeholder says it deletes the project's answer. Default keep and one approval per section, as for every offer. Step 7 reports which removals were accepted. Without a baseline, nothing is offered for removal.
+- **Root `AGENTS.md` v1.44 → v1.45**, `package-shape.md` and the harness README restate the rule.
+- **Testing.** `body-drift.ps1` builds `remove` and `remove-section` offers. A3.16e expects them, A3.16f grades the accepted result, and A3.16g checks that a retired section holding a project line is not offered. Layer A passed, A3 included ([`testing/run-log.md`](./testing/run-log.md), 2026-12-09).

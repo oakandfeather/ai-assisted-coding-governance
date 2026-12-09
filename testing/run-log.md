@@ -3516,6 +3516,70 @@ Run to the pre-registration above, with no deviation in method. Both probes pass
 
 **Evidence retention** follows the B-F8 rule. The five `stream-json` logs and the three diffs were read at grading time from scratchpad files and are not kept in this repo.
 
+### Run of 2026-12-09 — Layer A with the body-drift report (A3.1–A3.15): **pass**
+
+**Why.** Piece 1 of `docs/proposals/update-body-drift.md` changed `ai-docs/procedures/govern-update.md`, so Layer A was owed, including the stateful A3 group.
+
+**Method.** `build.ps1` (8 files), `build-empty.ps1` (7 files) and `check-links.ps1` (495 links, exit 0). Then the four stateless harness scripts, all green. For A3 the source was aged on a scratch branch with one delta per tier, as the harness README lists, plus the new body delta: plain text appended after the `**Do not touch:**` placeholder. Then `govern-update-run.ps1 -Apply`, `assert-a3.ps1` and `assert-a3-refusals.ps1`. The update arm was reset to `pristine`, the scratch branch deleted, and the oracles rebuilt. `check-layer-a.ps1` was green again afterwards.
+
+**Result.** All A3 checks passed, including A3.15a–e. Before A3 the report contained 11 findings, all real drift, because the arm's body predates the 2026-12-05 and 2026-12-09 template changes. The missing *Running today* line was named as open work. The `Compliance & accessibility` / `Compliance` heading pair was reported. No *Tech stack* line was reported, so filled placeholders did not show up as drift. The aged `Do not touch` line was shown beside the target's wording. The arm's `AGENTS.md` diff against `pristine` touched only the header line and the mandatory-rules block.
+
+**Falsification.** With one stray line appended to the arm's body, A3.15a failed. So the check detects a body write, and does not pass by construction.
+
+**One correction made during the run, before A3.** The first plan-only run named the missing *Escalation* sentence as an unanswered placeholder. The arm does answer that prompt, in older wording. The open-work rule was narrowed to placeholder lines with a lead-in the target lacks, in both the procedure and the runner.
+
+**Noted, not acted on.** The `governed` and `unconfigured` arms also report 8 body-drift findings each. That is expected: their bodies were refreshed by section, never by line. In `governed`, a line that would be listed if target-only lines were reported is the planted `**Logging:**` bait. That is the false drift the proposal warned about, and the reason target-only lines are not listed.
+
+### Run of 2026-12-09 — body-drift matcher against an edited install, then Layer A (A3.1–A3.15j): **pass**
+
+**Why.** Piece 1's report had been graded only against the update arm, whose body is the template with its placeholders filled. Before Piece 2 builds offered edits on the same matching, it needed testing against a body a project had edited.
+
+**Method, part 1: an edited copy.** A scratch mock root, outside this repo and the arms, held a copy of the update arm with `build/AGENTS.md` as its `AGENTS.md`. Plan-only runs wrote nothing. Unedited, the body gave 0 findings. Then 14 project-style edits were made, and the outcome of each under step 5 as written was predicted before the run. All 14 predictions held, and 3 of them showed the rule itself was wrong. A hard-wrapped paragraph was reported MISSING. A `*` bullet was reported REWORDED. `**Running today**:`, with the colon outside the bold, was reported MISSING **and named as an unanswered placeholder**, though the project had answered it. Two further gaps were recorded and not fixed: a renamed section's lines are never compared, and an unfilled placeholder is never named as open work.
+
+**Change.** `govern-update.md` step 5 now compares paragraphs and list items, with whitespace collapsed, `*` and `+` read as `-`, and `**X**:` read as `**X:**`. The matcher moved from `govern-update-run.ps1` into `harness/body-drift.ps1`, and `assert-a3.ps1` gained A3.15f–j against a frozen copy of the edited body and the template (`harness/fixtures/body-drift/`). On the edited copy, the three false findings disappeared and all 9 real ones remained.
+
+**Method, part 2: the contract.** `build.ps1` (8 files), `build-empty.ps1` (7 files), `check-links.ps1` (499 links, exit 0), and the four stateless harness scripts, all green. For A3 the four aging files were changed in place, one delta per tier plus the body delta, then `govern-update-run.ps1 -Apply`, `assert-a3.ps1` and `assert-a3-refusals.ps1`. Afterwards the update arm was reset to `pristine`, the four files were restored with `git checkout`, the oracles were rebuilt, and `check-layer-a.ps1` was green again.
+
+**Result.** All A3 checks passed, A3.15a–j included. On the update arm the report still held 11 findings, the same count as the earlier run today, with *Running today* still named as open work, which is correct there.
+
+**Falsification.** With the normalization disabled, A3.15f, g and j failed, with 6 findings where 4 were expected. So the fixture checks detect the fix and do not pass by construction. The first A3.15h failed on the shipped code: a single hit unrolled to a dictionary, whose `.Count` is its key count. That was a test defect, fixed before the run above.
+
+### Run of 2026-12-09 — body drift Piece 2: renames, unfilled placeholders, offered edits; Layer A (A3.1–A3.15p): **pass**
+
+**Why.** Piece 2 of `docs/proposals/update-body-drift.md` changed `ai-docs/procedures/govern-update.md` step 5, so Layer A was owed, A3 included. It landed in two commits: first the two read-only gaps recorded for Piece 2, then the offered edits.
+
+**Method.** `build.ps1` (8 files), `build-empty.ps1` (7 files), `check-links.ps1` (505 links, exit 0), and the four stateless harness scripts, all green. For A3 the four aging files were changed in place, one delta per tier plus the body delta, with the Edit tool. A first attempt with `sed` stripped the files' CRLF endings and applied no delta, so it was restored and redone. Then two cycles against the update arm, each from `pristine`: `govern-update-run.ps1 -Apply` with every body offer declined, and `-Apply -AcceptBody '*'` with every offer accepted. Each was followed by `assert-a3.ps1` and `assert-a3-refusals.ps1`. Afterwards the arm was reset to `pristine`, the four files restored with `git checkout`, the oracles rebuilt, and the four stateless scripts were green again.
+
+**Result.** Both cycles passed 37 of 37 in `assert-a3.ps1`, and `assert-a3-refusals.ps1` passed both times. The arm's `Compliance & accessibility` is now reported as a likely rename of `Compliance`, not as two one-sided headings, so A3.15c was rewritten to expect that. The update arm reported 10 findings. Declined, the body was unchanged. Accepted, the body was exactly the offers applied, and nothing was left to offer. The aged *Do not touch* line kept the arm's answer, with the new template text after it, and the file kept its CRLF endings. On the fixture, the rename alone in its slot (*Keeping this file accurate*) was paired and compared, and *Compliance*, which shares its slot with the added *Deployment*, was not. The one unfilled placeholder was reported. There were 7 offers, none of them a removal. Accepting one section changed no other, and the inserted placeholders arrived unfilled and were reported.
+
+**Falsification.** With pairing disabled, the fixture gave 0 renames and 4 line findings, so A3.15i, j and k would fail. With the per-section accept filter forced to accept everything, the declined body was no longer identical and one accepted section changed others, so A3.15m and n would fail. Both checks detect the feature and do not pass by construction.
+
+**Two defects found during the run, both fixed before the results above.** A3.15k read the first hit of a pipeline that unrolled a single dictionary, the same trap as A3.15h's. `Get-BodyOffers` returned its list wrapped in an array, so `@()` saw one object instead of seven, and A3.15m failed. It now emits the items. Separately, a diagnostic `Select-Object -First 1` stopped the runner's pipeline partway through, which showed up as false A3.5 failures. That was a defect in how the harness was invoked, not in the harness itself.
+
+### Run of 2026-12-09 — the install baseline; Layer A (A3.1–A3.16): **pass**
+
+**Why.** `govern-init` step 2 now records the source commit in `ai-governance/package-baseline.md`, and `govern-update` steps 4, 5 and 7 read it, sort body findings into upstream or local, and advance it. That edits `ai-docs/procedures/`, so Layer A was owed, A3 included.
+
+**Method.** `build.ps1` (8 files), `build-empty.ps1` (7 files), `check-links.ps1` (505 links, exit 0), and the four stateless harness scripts, all green before and after. For A3 the change was committed first, and a scratch branch from it was aged with the Edit tool, one delta per tier plus the body delta. The aging was then committed on that branch so the source templates were clean, which the runner's advance step requires. Four runs against the update arm followed, each from `pristine`: declined, then `-AcceptBody '*'`, each followed by `assert-a3.ps1`, with `assert-a3-refusals.ps1` after the first. Then a plan run and an accepted run with a hand-written `package-baseline.md` in the arm naming `cc3b746`, the last template version before the 2026-12-05 trim. The scratch branch was deleted, the arm reset to `pristine`, and the gate re-run on the clean source.
+
+**Result.** Both no-baseline cycles and the refusals passed. The arm has no baseline, and the runner said so and declined the offer to write one. A3.16a–e passed on the fixture trio: 2 findings upstream and 3 local, a local heading removal and rename, a section retired upstream, 1 line dropped upstream, and 2 offers where the two-way comparison makes 7. With the baseline in the arm, the rename `Compliance & accessibility` → `Compliance`, the *Running today* line and the aged *Do not touch* rewording sorted as upstream. The trimmed *Accessibility target* line was reported as dropped upstream, and four lines the arm's body differs on sorted as local. The accepted run passed `assert-a3.ps1`, and the baseline advanced to the scratch HEAD.
+
+**Falsification.** With the base omitted, the fixture makes 7 offers, not 2, so A3.16e fails. With the lead-in check described next removed, the fixture lists 2 dropped lines, not 1, so A3.16d fails.
+
+**One defect found during the run, fixed before the results above.** The first baseline run reported the aged *Do not touch* line twice, as reworded and as dropped upstream: the base line no longer matched the template, and the target still matched the base. A base line whose lead-in the template keeps is now treated as reworded, not dropped, and `base.txt` gained a *Conventions* case for it. A first attempt at the baseline run named `a5bbbd3` as the install commit, found with `git log --before=2026-12-05`. That filter reads the committer date, and the commit already holds the trimmed template, so the arm's old `Compliance & accessibility` heading sorted as a local rename. That was an error in setting up the run, not a defect in the harness.
+
+**Not run.** `govern-init` writing the baseline is agent behaviour, so no script exercises it; the A2 checks read arms installed before the baseline existed. Layer B is not in the contract and was not run.
+
+### Run of 2026-12-09 — removal offers with a baseline; Layer A (A3.1–A3.16g): **pass**
+
+**Why.** `govern-update.md` step 5 now offers, when the install has a baseline, to remove text the base held and the template dropped. That edits `ai-docs/procedures/`, so Layer A was owed, A3 included.
+
+**Method.** As in the previous entry: the change was committed, a scratch branch was aged with the Edit tool, and the aging was committed there. Then came four runs against the update arm from `pristine`: declined, accepted, refusals, and accepted with a hand-written baseline naming `cc3b746`. The scratch branch was then deleted, the oracles rebuilt, and the gate re-run on the clean source: `build.ps1` (8 files), `build-empty.ps1` (7 files), `check-links.ps1` (506 links, exit 0), and the four stateless scripts, all green.
+
+**Result.** Every cycle passed. On the fixture, the dropped *Feature flags* line and the retired *Deployment* section are offered for removal, and both are flagged as deleting the project's answer to a base prompt. Accepted, both removals land with no doubled blank line and nothing left to offer. With a project line added to the retired section, the section is reported and not offered (A3.16g). On the arm, with the baseline, the trimmed *Accessibility target* line was offered for removal, flagged as an answer, and removed on the accepted run. Without a baseline, the arm and the fixture still get no removal offers (A3.15m).
+
+**Two defects found during the run, both fixed before the results above.** A3.16e compared a list sorted with `Sort-Object`, which is culture-aware and ignores the hyphen, so `remove:` and `remove-section:` came out in the other order. It now sorts ordinally. The falsification check found the real one: a base prompt that is nothing but a placeholder matches any line, so it vouched for a line the project had added to the retired section, and the section was still offered. Each base line now accounts for one target line at most, step 5 says so, and A3.16g guards it.
+
 ---
 
 ## Fixture revisions

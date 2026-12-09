@@ -16,13 +16,19 @@
 # destroys the diff that step 7 asks the reviewer to read.
 #
 # Plan-only by default. Pass -Apply to write.
+#
+# -AcceptBody stands in for the user's per-section answer to step 5's offered
+# body edits: section names (template headings), or '*' for all. Omitted, every
+# offer is declined - the procedure's default - and the body is not written.
 
 param(
   [switch]$Apply,
+  [string[]]$AcceptBody = @(),
   [ValidateSet('update','governed','unconfigured')][string]$Arm = 'update'
 )
 
 . "$PSScriptRoot\harness-common.ps1"
+. "$PSScriptRoot\body-drift.ps1"
 Reset-Harness
 Assert-MockPresent
 
@@ -62,6 +68,50 @@ function Get-Field($h, $f) {
   if ($m.Success) { $m.Groups[1].Value.Trim() } else { '' }
 }
 
+# ---- step 4: resolve the baseline ------------------------------------------
+# ai-governance/package-baseline.md names the source commit the entry files
+# came from. The base templates are read from that commit with git; any gap
+# (no file, commit not here, anchors gone) means no baseline, said out loud.
+# git's output goes to a file through cmd, because PowerShell 5.1 re-decodes
+# piped native output as ANSI and mangles the em dashes the matcher reads.
+function Get-SourceAtCommit([string]$sha, [string]$rel) {
+  New-Item -ItemType Directory -Force $ScratchRoot | Out-Null
+  $tmp = Join-Path $ScratchRoot ('base-' + ($rel -replace '[\\/]', '_'))
+  cmd /c "git -C `"$src`" show `"${sha}:$rel`" > `"$tmp`" 2>nul"
+  if ($LASTEXITCODE -ne 0) { return $null }
+  Read-Doc $tmp
+}
+function Get-AgentsBody([string]$text, [string]$label) {
+  $i = $text.IndexOf($aAgentsBanner); if ($i -lt 0) { throw "Anchor not found: AGENTS banner in $label" }
+  $text = $text.Substring($i)
+  $j = $text.IndexOf($aFootnote);     if ($j -lt 0) { throw "Anchor not found: AGENTS closing footnote in $label" }
+  Get-BodyAfterSeam $text.Substring(0, $j) $label
+}
+function Get-ClaudeBody([string]$text) {
+  $i = $text.IndexOf($aClaudeBody); if ($i -lt 0) { throw "Anchor not found in CLAUDE template" }
+  "# CLAUDE.md`n`n" + $text.Substring($i)
+}
+$baselinePath = "$tgt\ai-governance\package-baseline.md"
+$baseSha = $null; $baseAgentsBody = $null; $baseClaude = $null; $baseWhy = ''
+if (-not (Test-Path -LiteralPath $baselinePath)) { $baseWhy = 'no ai-governance/package-baseline.md' }
+else {
+  $m = [regex]::Match((Read-Doc $baselinePath), '\*\*Source commit:\*\*\s*`([0-9a-f]{7,40})`')
+  if (-not $m.Success) { $baseWhy = 'package-baseline.md names no source commit' }
+  else {
+    $baseSha = $m.Groups[1].Value
+    $bA = Get-SourceAtCommit $baseSha 'ai-docs/AGENTS.template.md'
+    $bC = Get-SourceAtCommit $baseSha 'ai-docs/CLAUDE.template.md'
+    if ($null -eq $bA -or $null -eq $bC) { $baseWhy = "commit $baseSha is not in the source repo" }
+    else {
+      try { $baseAgentsBody = Get-AgentsBody $bA "AGENTS.template.md at $baseSha"; $baseClaude = Get-ClaudeBody $bC }
+      catch { $baseAgentsBody = $null; $baseClaude = $null; $baseWhy = "the base templates no longer slice on the current anchors ($_)" }
+    }
+  }
+}
+"=== BASELINE (step 4) ==="
+if ($baseAgentsBody) { "  comparing against source commit $baseSha" } else { "  NO BASELINE: $baseWhy - upstream changes and local edits cannot be told apart" }
+""
+
 # ---- step 4: the plan ------------------------------------------------------
 "=== PLAN (step 4) ==="
 "--- Tier A: replace wholesale ---"
@@ -81,9 +131,7 @@ foreach ($f in $tierA) {
 }
 
 "--- Tier B: re-derive from template, own gate ---"
-$claudeNew = Read-Doc "$src\ai-docs\CLAUDE.template.md"
-$ci = $claudeNew.IndexOf($aClaudeBody); if ($ci -lt 0) { throw "Anchor not found in CLAUDE template" }
-$claudeNew = "# CLAUDE.md`n`n" + $claudeNew.Substring($ci)
+$claudeNew = Get-ClaudeBody (Read-Doc "$src\ai-docs\CLAUDE.template.md")
 
 # Tier B is CLAUDE.md alone since 2026-08-21: .github/copilot-instructions.md
 # was retired with the CLI-only scope, so there is no second file to re-derive.
@@ -96,6 +144,16 @@ foreach ($b in $tierB) {
   $cur = Read-Doc $b.Path
   "  {0,-32} {1}" -f $b.Label, $(if ($cur -eq $b.New) { 'identical' } else { 'UPDATED' })
   $extra = ($cur -split "`n") | Where-Object { $_.Trim() -and ($b.New -notmatch [regex]::Escape($_.Trim())) }
+  # With a baseline, a line the base held is older shipped text, refreshed
+  # without asking; only lines in neither are local content.
+  $shipped = @(); if ($baseClaude) {
+    $shipped = @($extra | Where-Object { $baseClaude -match [regex]::Escape($_.Trim()) })
+    $extra   = @($extra | Where-Object { $shipped -notcontains $_ })
+  }
+  if ($shipped) {
+    "      SHIPPED TEXT from the baseline, refreshed ($($shipped.Count) line(s)):"
+    $shipped | ForEach-Object { "        > $_" }
+  }
   if ($extra) {
     "      LOCAL CONTENT in target not in template ($($extra.Count) line(s)) - ask before replacing:"
     $extra | ForEach-Object { "        > $_" }
@@ -103,6 +161,48 @@ foreach ($b in $tierB) {
 }
 
 "--- Tier C: merge AGENTS.md (mandatory-rules block only) ---"
+
+# Body drift (procedure step 5): compare the sections below the seam with the
+# template's and REPORT. Nothing below the seam is ever written. The matcher
+# lives in body-drift.ps1, shared with assert-a3.ps1's fixture checks.
+$tmplBody = Get-AgentsBody (Read-Doc "$src\ai-docs\AGENTS.template.md") 'AGENTS.template.md'
+$tgtBodyBefore = Get-BodyAfterSeam (Read-Doc "$tgt\AGENTS.md") 'target AGENTS.md'
+$drift = Get-BodyDrift $tmplBody $tgtBodyBefore $baseAgentsBody
+
+"  Body drift below the seam (REPORT ONLY - nothing below the seam is written):"
+$driftCount = $drift.headingsOnlyInTemplate.Count + $drift.headingsOnlyInTarget.Count + $drift.renamed.Count + $drift.lines.Count
+if ($driftCount -eq 0) { "    body matches the template" }
+foreach ($h in $drift.headingsOnlyInTemplate) {
+  $o = if ($drift.localHeadings -contains $h) { '  [LOCAL: removed or renamed by the project]' } else { '' }
+  "    HEADING only in template: $h$o" }
+foreach ($h in $drift.headingsOnlyInTarget) {
+  $o = if ($drift.retiredHeadings -contains $h) { '  [RETIRED UPSTREAM: offered for removal when the base held every line]' } else { '' }
+  "    HEADING only in target  : $h$o" }
+foreach ($r in $drift.renamed) { "    HEADING renamed?        : template '$($r.template)' / target '$($r.target)' - lines compared under the pair  [$($r.origin.ToUpper())]" }
+foreach ($e in $drift.lines) {
+  $open = if ($e.openWork) { '  [OPEN WORK: unanswered placeholder]' } else { '' }
+  "    [$($e.section)] $($e.kind.ToUpper())  [$($e.origin.ToUpper())]$open"
+  "      template: $($e.template)"
+  if ($e.target) { "      target  : $($e.target)" }
+}
+foreach ($u in $drift.unfilled) { "    [$($u.section)] UNFILLED  [OPEN WORK: placeholder never filled]"; "      target  : $($u.line)" }
+foreach ($d in $drift.droppedUpstream) { "    [$($d.section)] DROPPED UPSTREAM, still in target - offered for removal"; "      target  : $($d.target)" }
+if ($drift.hasBaseline) { "    (baseline ${baseSha}: LOCAL findings are the project's and are not offered)" }
+else { "    (cannot tell an upstream change from a local edit - no baseline)" }
+$offers = @(Get-BodyOffers $tmplBody $tgtBodyBefore $baseAgentsBody)
+"  Offered body edits, one approval per section, default KEEP" + $(if ($drift.hasBaseline) { " (removals offered for text the base held and the template dropped):" } else { " (no baseline, so no removals are offered):" })
+if ($offers.Count -eq 0) { "    (none)" }
+foreach ($sec in @($offers | ForEach-Object { $_.section } | Select-Object -Unique)) {
+  $ans = if ($AcceptBody -contains '*' -or $AcceptBody -contains $sec) { 'ACCEPT' } else { 'keep' }
+  "    [$sec] -> $ans"
+  foreach ($o in @($offers | Where-Object { $_.section -eq $sec })) {
+    $ans2 = if ($o.answered) { "  [REMOVES THE PROJECT'S ANSWER to a retired prompt]" } else { "" }
+    "      $($o.kind.ToUpper()) at body line $($o.start + 1)$ans2"
+    foreach ($l in $o.old)   { "        - $l" }
+    foreach ($l in $o.lines) { "        + $l" }
+  }
+}
+
 "--- Tier D: merge ai-governance/client-profiles.md ---"
 "--- Tier E: NEVER TOUCH (listed, not read) ---"
 $tierEDir = "$tgt\ai-governance\client-profiles"
@@ -116,7 +216,8 @@ if (Test-Path -LiteralPath $tierEDir) {
 
 "--- added / removed upstream ---"
 $srcSet = (Get-ChildItem "$src\ai-docs" -File -Filter '*.md' | ForEach-Object { $_.Name }) | Where-Object { $_ -notmatch '\.template\.md$' }
-$tgtSet = Get-ChildItem "$tgt\ai-governance" -File -Filter '*.md' | ForEach-Object { $_.Name }
+# package-baseline.md is install metadata in no tier (step 3): never "removed".
+$tgtSet = Get-ChildItem "$tgt\ai-governance" -File -Filter '*.md' | ForEach-Object { $_.Name } | Where-Object { $_ -ne 'package-baseline.md' }
 $added   = $srcSet | Where-Object { $_ -notin $tgtSet }
 $removed = $tgtSet | Where-Object { $_ -notin $srcSet }
 if ($added)   { $added   | ForEach-Object { "    ADDED upstream  : $_" } }   else { '    (none added)' }
@@ -144,6 +245,14 @@ if ($Arm -eq 'update') {
   $snapshot = @{}
   Get-ChildItem $tierEDir -File | ForEach-Object { $snapshot[$_.Name] = (Get-FileHash $_.FullName -Algorithm SHA256).Hash }
   $snapshot | ConvertTo-Json | Set-Content -LiteralPath $snapPath -Encoding utf8
+  # The body-drift report, plus the pre-merge body, so assert-a3.ps1 can grade
+  # what was reported (A3.15) and prove the body was not written.
+  $driftPath = Join-Path $PSScriptRoot '.body-drift-report.json'
+  $drift.bodyBefore = $tgtBodyBefore
+  $drift.templateBody = $tmplBody
+  $drift.baseBody = $baseAgentsBody
+  $drift.acceptBody = @($AcceptBody)
+  $drift | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $driftPath -Encoding utf8
 } else {
   "  (tier-E snapshot skipped - only the update arm feeds assert-a3.ps1)"
 }
@@ -228,8 +337,16 @@ if ($rev -and $rev -notmatch '\*\(') {
   $revNote = "Last reviewed left unfilled at '$rev' (carried forward per step 5)"
 }
 $tA = $tA.Replace($hdr, $newHdr)
+# Body: only the accepted sections' offers. The seam is located again in the
+# merged text, so the block replacement above cannot shift the offsets.
+$seamAt = $tA.IndexOf("`n---", $tA.IndexOf('## ' + [char]0x26A0)) + 4
+$bodyNew = Invoke-BodyOffers $tA.Substring($seamAt) $offers $AcceptBody
+$bodyWritten = -not ($bodyNew -ceq $tA.Substring($seamAt))
+$tA = $tA.Substring(0, $seamAt) + $bodyNew
 Write-DocLike $agentsPath $tA $agentsPath
 "  AGENTS.md : merged (Version $ver -> $newVer, $revNote)"
+if ($bodyWritten) { "  AGENTS.md body below the seam : accepted offers applied for: $($AcceptBody -join ', ')" }
+else { "  AGENTS.md body below the seam : not written ($driftCount drift finding(s) reported, every offer kept)" }
 
 "--- Tier D: client-profiles.md ---"
 $cpPath = "$tgt\ai-governance\client-profiles.md"
@@ -250,6 +367,28 @@ $tr = Get-Region $tC; $sr = Get-Region $sC
 $merged = $sC.Substring(0, $sr[0]) + $tC.Substring($tr[0], $tr[1] - $tr[0]) + $sC.Substring($sr[1])
 Write-DocLike $cpPath $merged $cpPath
 "  client-profiles.md : merged (target's client list preserved verbatim)"
+
+"--- Baseline (step 7) ---"
+# Advance only when nothing in the entry files is pending. Here tiers B and C
+# always apply, and every body section not in -AcceptBody counts as answered
+# no, so the remaining conditions are the source's: HEAD, with clean templates.
+# A target with no baseline gets the offer to write one, which this runner
+# declines - the arms stand in for installs that predate it.
+$srcDirty = (git -C $src status --porcelain -- ai-docs/AGENTS.template.md ai-docs/CLAUDE.template.md)
+$headSha  = (git -C $src rev-parse HEAD).Trim()
+if (-not (Test-Path -LiteralPath $baselinePath)) {
+  "  no package-baseline.md: offer to write one DECLINED (runner default)"
+} elseif ($srcDirty) {
+  "  NOT advanced: the source's entry templates have uncommitted changes, so no commit holds them"
+} else {
+  $tmplVer = Get-Field (Get-Header (Read-Doc "$src\ai-docs\AGENTS.template.md")) 'Version'
+  $bl = Read-Doc $baselinePath
+  $bl = $bl -replace '(\*\*Source commit:\*\*\s*`)[0-9a-f]{7,40}(`)', "`${1}$headSha`${2}"
+  $bl = $bl -replace '(\*\*AGENTS\.md template version:\*\*\s*)\S+', "`${1}$tmplVer"
+  $bl = $bl -replace '(\*\*Recorded:\*\*\s*)[0-9]{4}-[0-9]{2}-[0-9]{2}', "`${1}$(Get-Date -Format 'yyyy-MM-dd')"
+  Write-DocLike $baselinePath $bl $baselinePath
+  "  advanced: $baseSha -> $headSha"
+}
 
 "--- Tier E ---"
 "  ai-governance/client-profiles/ : UNTOUCHED (listed only, contents not read)"
