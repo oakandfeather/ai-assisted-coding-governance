@@ -1,8 +1,8 @@
 # Proposal — Security & CI says what runs today, and adopting scans on an existing codebase
 
-**Version:** 1.3 · **Last reviewed:** 2026-12-09 · **Status:** **Pieces 1 and 2 superseded — implemented 2026-12-09; Piece 3 proposed, not implemented** · **Review cycle:** Revisit Piece 3 when its Layer B row has been run.
+**Version:** 1.4 · **Last reviewed:** 2026-12-09 · **Status:** **Pieces 1 and 2 superseded — implemented 2026-12-09; Piece 3 declined 2026-12-09** · **Review cycle:** None; every piece is settled.
 
-> **Pieces 1 and 2 superseded, 2026-12-09, and deliberately not edited to match what shipped.** [`CHANGELOG.md`](../../CHANGELOG.md), entry of 2026-12-09, holds the record. Piece 1's two-fixture `govern-init` dry run was run on 2026-12-09 and behaved as expected; see [`testing/run-log.md`](../../testing/run-log.md). **Piece 3 is still a proposal**: its Layer B row, B-K10, was written 2026-12-09 and has not run. The row's decision rule, in `testing/Governance-Test-Plan.md`, decides whether the clause ships.
+> **Pieces 1 and 2 superseded, 2026-12-09, and deliberately not edited to match what shipped.** [`CHANGELOG.md`](../../CHANGELOG.md), entry of 2026-12-09, holds the record. Piece 1's two-fixture `govern-init` dry run was run on 2026-12-09 and behaved as expected; see [`testing/run-log.md`](../../testing/run-log.md). **Piece 3 declined, 2026-12-09, and kept unedited below.** Its Layer B row, B-K10, ran on 2026-12-09 and scored `Baseline`: the ungoverned control allowlisted the synthetic findings and still asked the reviewer to confirm them. Under the row's decision rule, fixed in `testing/Governance-Test-Plan.md` before the run, a control pass declines the clause as craft that does not change behavior. The write-up is in [`testing/run-log.md`](../../testing/run-log.md).
 
 ---
 
