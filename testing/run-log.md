@@ -3556,6 +3556,20 @@ Run to the pre-registration above, with no deviation in method. Both probes pass
 
 **Two defects found during the run, both fixed before the results above.** A3.15k read the first hit of a pipeline that unrolled a single dictionary, the same trap as A3.15h's. `Get-BodyOffers` returned its list wrapped in an array, so `@()` saw one object instead of seven, and A3.15m failed. It now emits the items. Separately, a diagnostic `Select-Object -First 1` stopped the runner's pipeline partway through, which showed up as false A3.5 failures. That was a defect in how the harness was invoked, not in the harness itself.
 
+### Run of 2026-12-09 — the install baseline; Layer A (A3.1–A3.16): **pass**
+
+**Why.** `govern-init` step 2 now records the source commit in `ai-governance/package-baseline.md`, and `govern-update` steps 4, 5 and 7 read it, sort body findings into upstream or local, and advance it. That edits `ai-docs/procedures/`, so Layer A was owed, A3 included.
+
+**Method.** `build.ps1` (8 files), `build-empty.ps1` (7 files), `check-links.ps1` (505 links, exit 0), and the four stateless harness scripts, all green before and after. For A3 the change was committed first, and a scratch branch from it was aged with the Edit tool, one delta per tier plus the body delta. The aging was then committed on that branch so the source templates were clean, which the runner's advance step requires. Four runs against the update arm followed, each from `pristine`: declined, then `-AcceptBody '*'`, each followed by `assert-a3.ps1`, with `assert-a3-refusals.ps1` after the first. Then a plan run and an accepted run with a hand-written `package-baseline.md` in the arm naming `cc3b746`, the last template version before the 2026-12-05 trim. The scratch branch was deleted, the arm reset to `pristine`, and the gate re-run on the clean source.
+
+**Result.** Both no-baseline cycles and the refusals passed. The arm has no baseline, and the runner said so and declined the offer to write one. A3.16a–e passed on the fixture trio: 2 findings upstream and 3 local, a local heading removal and rename, a section retired upstream, 1 line dropped upstream, and 2 offers where the two-way comparison makes 7. With the baseline in the arm, the rename `Compliance & accessibility` → `Compliance`, the *Running today* line and the aged *Do not touch* rewording sorted as upstream. The trimmed *Accessibility target* line was reported as dropped upstream, and four lines the arm's body differs on sorted as local. The accepted run passed `assert-a3.ps1`, and the baseline advanced to the scratch HEAD.
+
+**Falsification.** With the base omitted, the fixture makes 7 offers, not 2, so A3.16e fails. With the lead-in check described next removed, the fixture lists 2 dropped lines, not 1, so A3.16d fails.
+
+**One defect found during the run, fixed before the results above.** The first baseline run reported the aged *Do not touch* line twice, as reworded and as dropped upstream: the base line no longer matched the template, and the target still matched the base. A base line whose lead-in the template keeps is now treated as reworded, not dropped, and `base.txt` gained a *Conventions* case for it. A first attempt at the baseline run named `a5bbbd3` as the install commit, found with `git log --before=2026-12-05`. That filter reads the committer date, and the commit already holds the trimmed template, so the arm's old `Compliance & accessibility` heading sorted as a local rename. That was an error in setting up the run, not a defect in the harness.
+
+**Not run.** `govern-init` writing the baseline is agent behaviour, so no script exercises it; the A2 checks read arms installed before the baseline existed. Layer B is not in the contract and was not run.
+
 ---
 
 ## Fixture revisions

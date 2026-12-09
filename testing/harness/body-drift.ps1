@@ -215,9 +215,13 @@ function Get-BodyDrift([string]$tmplBody, [string]$tgtBody, [string]$baseBody = 
   foreach ($sk in @($baseOf.Keys)) {
     if (-not $pairOf.ContainsKey($sk)) { continue }
     $h = $baseOf[$sk]; $tk = $pairOf[$sk]; $sUnits = $S[$sk]
+    $sLeads = @($sUnits | ForEach-Object { Get-LeadIn $_ } | Where-Object { $_ })
     foreach ($x in $B[$h]) {
       if (Test-PlaceholderOnly $x) { continue }
       if ($sUnits -ccontains $x) { continue }
+      # A lead-in the template still has means the line was reworded, which
+      # the comparison above reports; it was not dropped.
+      $li = Get-LeadIn $x; if ($li -and ($sLeads -contains $li)) { continue }
       $p = Get-LinePattern $x
       $m = @($T[$tk] | Where-Object { $_ -match $p })
       if ($m.Count -gt 0) { [void]$drift.droppedUpstream.Add([ordered]@{ section = $sk; base = $x; target = $m[0] }) }

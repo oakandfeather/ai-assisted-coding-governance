@@ -53,7 +53,7 @@ Fix the root cause — never weaken or skip a check to make it pass. Report veri
 ## Architecture & conventions
 
 - **Structure:** *(where the main modules / entry points live — where execution starts and where to begin reading)*
-- **Conventions:** *(naming, error handling, state management, API patterns — match existing code)*
+- **Conventions:** *(naming, error handling, state management)*
 - **Do not touch:** *(generated files, vendored code, migrations, etc.)*
 - **Feature flags:** *(where flags live, and how to change one)*
 - **Testing approach:** *(framework, where tests live, coverage expectations)*
