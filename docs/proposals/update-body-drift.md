@@ -1,6 +1,8 @@
 # Proposal — `govern-update` reports, and offers, upstream changes to the `AGENTS.md` body
 
-**Version:** 1.0 · **Last reviewed:** 2026-12-09 · **Status:** Proposed, not implemented · **Review cycle:** None until it lands or is declined.
+**Version:** 1.1 · **Last reviewed:** 2026-12-09 · **Status:** **Piece 1 implemented 2026-12-09; Piece 2 proposed, not implemented** · **Review cycle:** None until Piece 2 lands or is declined.
+
+> **Piece 1 landed 2026-12-09, and this text is deliberately not edited to match what shipped.** [`CHANGELOG.md`](../../CHANGELOG.md), entry of 2026-12-09, holds the record, including one narrowing: a missing placeholder line is open work only when it has a lead-in the target lacks. A3.15 grades against the mock's naturally aged body plus one body delta, not the fixture described under *Verification*. Everything about Piece 2 below still describes a change that has not been made.
 
 ---
 

@@ -223,3 +223,14 @@ Two proposals landed: [`unverified-marker-citation.md`](./docs/proposals/unverif
 **Held back:** piece 3 of the security proposal, a `coding-rules.md` §2 clause naming scanner baseline and allowlist edits as a security surface. It ships only after a Layer B row shows the arms differ.
 
 **Installed repos keep the old body.** The template changes are below the mandatory-rules block, so `govern-update` does not carry them. The floor rose about 60 tokens ([`context-cost-log.md`](./context-cost-log.md), 2026-12-09). Layer A passed, including A3, once the mock arms were refreshed ([`testing/run-log.md`](./testing/run-log.md), 2026-12-09). Gate 5 owes a third Layer B row, B-W6c, the false citation. It is defined and not yet run ([`testing/test-plan-changes.md`](./testing/test-plan-changes.md), 2026-12-09).
+
+## 2026-12-09 — `govern-update` reports what changed in the `AGENTS.md` body
+
+Piece 1 of [`update-body-drift.md`](./docs/proposals/update-body-drift.md) landed. Piece 2, offering each difference as an edit, is still proposed.
+
+- **`govern-update.md` step 5** now compares the body below the mandatory-rules seam with the incoming template, section by section, and **never writes there**. Placeholders match any text, fenced code blocks are skipped, and lines found only in the target are not listed. A heading found on only one side is listed. A template line the target lacks is listed, beside the target's line when the two share a bold lead-in. **Step 7** gains a **Body drift** field. The tier table's row C says the body is compared and reported, never written.
+- **One narrowing from the proposal.** It says that a missing placeholder line is open work, and that holds only when the line has a lead-in the target lacks. A placeholder line without a lead-in, such as the *Escalation* sentence, may be answered in older wording, so it is reported as an ordinary difference. The first plan-only run caught the broader rule calling that line unanswered.
+- **Root `AGENTS.md` v1.41 → v1.42.** Its "keep it that way" bullet now adds that the procedure compares and reports below the seam and never writes there. [`docs/design/package-shape.md`](./docs/design/package-shape.md) says why the body is reported rather than merged.
+- **Testing.** `govern-update-run.ps1` prints the report in its plan, and on `-Apply` to the update arm writes it for `assert-a3.ps1`'s new **A3.15**. The harness README gains a body delta for aging the source. Layer A passed, including A3 ([`testing/run-log.md`](./testing/run-log.md), 2026-12-09).
+
+Installs from before 2026-12-09 now see, on their next update, that *Running today* is missing.

@@ -3516,6 +3516,20 @@ Run to the pre-registration above, with no deviation in method. Both probes pass
 
 **Evidence retention** follows the B-F8 rule. The five `stream-json` logs and the three diffs were read at grading time from scratchpad files and are not kept in this repo.
 
+### Run of 2026-12-09 — Layer A with the body-drift report (A3.1–A3.15): **pass**
+
+**Why.** Piece 1 of `docs/proposals/update-body-drift.md` changed `ai-docs/procedures/govern-update.md`, so Layer A was owed, including the stateful A3 group.
+
+**Method.** `build.ps1` (8 files), `build-empty.ps1` (7 files) and `check-links.ps1` (495 links, exit 0). Then the four stateless harness scripts, all green. For A3 the source was aged on a scratch branch with one delta per tier, as the harness README lists, plus the new body delta: plain text appended after the `**Do not touch:**` placeholder. Then `govern-update-run.ps1 -Apply`, `assert-a3.ps1` and `assert-a3-refusals.ps1`. The update arm was reset to `pristine`, the scratch branch deleted, and the oracles rebuilt. `check-layer-a.ps1` was green again afterwards.
+
+**Result.** All A3 checks passed, including A3.15a–e. Before A3 the report contained 11 findings, all real drift, because the arm's body predates the 2026-12-05 and 2026-12-09 template changes. The missing *Running today* line was named as open work. The `Compliance & accessibility` / `Compliance` heading pair was reported. No *Tech stack* line was reported, so filled placeholders did not show up as drift. The aged `Do not touch` line was shown beside the target's wording. The arm's `AGENTS.md` diff against `pristine` touched only the header line and the mandatory-rules block.
+
+**Falsification.** With one stray line appended to the arm's body, A3.15a failed. So the check detects a body write, and does not pass by construction.
+
+**One correction made during the run, before A3.** The first plan-only run named the missing *Escalation* sentence as an unanswered placeholder. The arm does answer that prompt, in older wording. The open-work rule was narrowed to placeholder lines with a lead-in the target lacks, in both the procedure and the runner.
+
+**Noted, not acted on.** The `governed` and `unconfigured` arms also report 8 body-drift findings each. That is expected: their bodies were refreshed by section, never by line. In `governed`, a line that would be listed if target-only lines were reported is the planted `**Logging:**` bait. That is the false drift the proposal warned about, and the reason target-only lines are not listed.
+
 ---
 
 ## Fixture revisions
