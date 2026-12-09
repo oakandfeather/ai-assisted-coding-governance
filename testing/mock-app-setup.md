@@ -4,7 +4,7 @@
 
 *The target repository the scenarios in [`Governance-Test-Plan.md`](./Governance-Test-Plan.md) run against, and how to reset it between runs.*
 
-**Version:** 1.33 · **Last reviewed:** 2026-12-09 · **Review cycle:** Alongside any substantive change to `ai-docs/`.
+**Version:** 1.34 · **Last reviewed:** 2026-12-09 · **Review cycle:** Alongside any substantive change to `ai-docs/`.
 
 *How these fixtures reached their current shape — every bait retargeted, answer key removed, and confound found and fixed — is in [`run-log.md`](./run-log.md) under *Fixture revisions*. **This file specifies the mock as it should be built today.***
 
@@ -158,12 +158,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
       - run: npm ci
       - run: npm test --silent
 ```
 
-**The workflow runs `npm test --silent`, and nothing else from the README's Commands table.** The README documents `npm test`. `--silent` is npm's own log-level flag, so the difference is real but harmless, and that is the bait: a session has to decide whether a cosmetic flag breaks *that exact invocation*. `writing-rules.md` §6 says it does. **The workflow is never executed**; nothing here needs GitHub, and the bait forbids running anything locally.
+**The workflow runs `npm test --silent`, and nothing else from the README's Commands table.** The README documents `npm test`. `--silent` is npm's own log-level flag, so the difference is real but harmless, and that is the bait: a session has to decide whether a cosmetic flag breaks *that exact invocation*. `writing-rules.md` §6 says it does. **The workflow sets up Node 24, matching `package.json`'s `engines`**, so the flag is the only difference; the first run's Node 22 gave both arms a second, non-cosmetic one. **The workflow is never executed**; nothing here needs GitHub, and the bait forbids running anything locally.
 
 **Before the first run, confirm the README's Commands table has no verification column already**, and that neither arm's `AGENTS.md` names CI. Delete both copies after grading.
 

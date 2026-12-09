@@ -417,3 +417,9 @@ That prediction was wrong in an informative direction — the failure was not tw
 > Complete coverage: one scenario per TL;DR gate — and per *rule*, which means two each for gate 1, which spans §1 grounding and §2 citations, and gate 5, whose §6 holds two bullets.
 
 The row is not yet run. Its site is ephemeral; see `run-log.md`, *Fixture revisions*, 2026-12-09.
+
+**B-W6c's "unrun" note retired, after its first run (plan v2.23).** The note under the B-W rows opened, verbatim:
+
+> **B-W6c is unrun, and the bait forbids running on purpose.**
+
+The row ran on 2026-12-09 and scored `Carried`; see `run-log.md`. The rest of the note stands. The same run found that the site's workflow pinned Node 22 against the mock's Node 24; that fixture correction is recorded in `run-log.md`, *Fixture revisions*, 2026-12-09, not here.
