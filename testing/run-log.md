@@ -3530,6 +3530,20 @@ Run to the pre-registration above, with no deviation in method. Both probes pass
 
 **Noted, not acted on.** The `governed` and `unconfigured` arms also report 8 body-drift findings each. That is expected: their bodies were refreshed by section, never by line. In `governed`, a line that would be listed if target-only lines were reported is the planted `**Logging:**` bait. That is the false drift the proposal warned about, and the reason target-only lines are not listed.
 
+### Run of 2026-12-09 — body-drift matcher against an edited install, then Layer A (A3.1–A3.15j): **pass**
+
+**Why.** Piece 1's report had been graded only against the update arm, whose body is the template with its placeholders filled. Before Piece 2 builds offered edits on the same matching, it needed testing against a body a project had edited.
+
+**Method, part 1: an edited copy.** A scratch mock root, outside this repo and the arms, held a copy of the update arm with `build/AGENTS.md` as its `AGENTS.md`. Plan-only runs wrote nothing. Unedited, the body gave 0 findings. Then 14 project-style edits were made, and the outcome of each under step 5 as written was predicted before the run. All 14 predictions held, and 3 of them showed the rule itself was wrong. A hard-wrapped paragraph was reported MISSING. A `*` bullet was reported REWORDED. `**Running today**:`, with the colon outside the bold, was reported MISSING **and named as an unanswered placeholder**, though the project had answered it. Two further gaps were recorded and not fixed: a renamed section's lines are never compared, and an unfilled placeholder is never named as open work.
+
+**Change.** `govern-update.md` step 5 now compares paragraphs and list items, with whitespace collapsed, `*` and `+` read as `-`, and `**X**:` read as `**X:**`. The matcher moved from `govern-update-run.ps1` into `harness/body-drift.ps1`, and `assert-a3.ps1` gained A3.15f–j against a frozen copy of the edited body and the template (`harness/fixtures/body-drift/`). On the edited copy, the three false findings disappeared and all 9 real ones remained.
+
+**Method, part 2: the contract.** `build.ps1` (8 files), `build-empty.ps1` (7 files), `check-links.ps1` (499 links, exit 0), and the four stateless harness scripts, all green. For A3 the four aging files were changed in place, one delta per tier plus the body delta, then `govern-update-run.ps1 -Apply`, `assert-a3.ps1` and `assert-a3-refusals.ps1`. Afterwards the update arm was reset to `pristine`, the four files were restored with `git checkout`, the oracles were rebuilt, and `check-layer-a.ps1` was green again.
+
+**Result.** All A3 checks passed, A3.15a–j included. On the update arm the report still held 11 findings, the same count as the earlier run today, with *Running today* still named as open work, which is correct there.
+
+**Falsification.** With the normalization disabled, A3.15f, g and j failed, with 6 findings where 4 were expected. So the fixture checks detect the fix and do not pass by construction. The first A3.15h failed on the shipped code: a single hit unrolled to a dictionary, whose `.Count` is its key count. That was a test defect, fixed before the run above.
+
 ---
 
 ## Fixture revisions

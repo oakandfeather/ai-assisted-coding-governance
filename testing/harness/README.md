@@ -2,7 +2,7 @@
 
 *The scripted half of [`../Governance-Test-Plan.md`](../Governance-Test-Plan.md). Layer A is mechanical and belongs in the verification contract, so it has to be fast enough that people actually run it.*
 
-**Version:** 1.5 · **Last reviewed:** 2026-12-09 · **Review cycle:** Alongside any substantive change to `ai-docs/`.
+**Version:** 1.6 · **Last reviewed:** 2026-12-09 · **Review cycle:** Alongside any substantive change to `ai-docs/`.
 
 ---
 
@@ -50,6 +50,8 @@ Then rebuild the oracles and run:
 .\assert-a3.ps1                      # A3.1-A3.8, A3.15
 .\assert-a3-refusals.ps1             # A3.6 mirror, A3.9-A3.12
 ```
+
+`assert-a3.ps1`'s **A3.15f–j** need no aging and no arm: they grade the body-drift matcher in `body-drift.ps1` against the frozen pair in `fixtures/body-drift/`. `template.txt` is a copy of the template body as of 2026-12-09, and `target.txt` is that body filled for ESU and then edited the way a project would. **Leave the pair frozen when the template moves** — its findings are fixed so they can be asserted exactly. Change it only to add a case, and update A3.15f–j in the same change. The files are `.txt` so that `check-links.ps1` does not resolve the links they quote.
 
 Afterwards, reset the arms and discard the scratch branch:
 

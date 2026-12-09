@@ -1,0 +1,83 @@
+
+## Project overview
+
+The ESU Student Portal is a web application for course registration and academic records access, built for Example State University (ESU). This engagement is a worked example showing the governance package fully assembled and filled in for a fictional public-university client.
+
+## Tech stack
+
+- **Language(s):** TypeScript, Python
+- **Framework(s):** React (frontend), FastAPI (backend)
+* **Package manager:** pnpm (frontend), uv (backend)
+- **Database / infra:** PostgreSQL, Docker
+- **Runtime / tool versions:** Node 22, Python 3.12
+- **Dev environment:** monorepo (apps/web, apps/api), devcontainer-based; this file governs the whole repo
+
+## Common commands
+
+```bash
+# Install dependencies
+pnpm install
+
+# Run the app locally
+pnpm dev
+
+# Run all tests
+pnpm test
+
+# Single test file / single test (fast feedback — use this first)
+pnpm test path/to/file.test.ts -t "test name"
+
+# Lint / format
+pnpm lint && pnpm format
+
+# Type-check / build
+pnpm build
+```
+
+## Verification contract — definition of done
+
+A change is **done** only when all of these hold (discipline: `ai-governance/core-rules.md` §10). Same rule as the commands above: each gate names what runs it, or ends `— unverified: <where it must run>` and loses that marker once someone runs it.
+
+- The full gate: `pnpm test && pnpm lint && pnpm build` exits 0 with no new warnings.
+- What a clean run looks like: "N tests passed, 0 skipped." There are no known-flaky tests to ignore in this example engagement.
+- How to exercise the change beyond tests: hit `GET /health` on the dev server, or run the CLI against `fixtures/sample.csv` for data-import changes.
+
+Fix the root cause — never weaken or skip a check to make it pass. Report
+verification honestly in the hand-off: what you ran, and what actually happened.
+
+## Security & CI expectations
+
+- Run SAST, secret scanning, and dependency/software-composition analysis in CI on all changes.
+- **Running today**: All three run in CI on every pull request (`.github/workflows/security.yml`): secret scanning, SAST, and dependency analysis.
+
+## Architecture & conventions
+
+- **Structure:** `apps/web` (React frontend, entry at `apps/web/src/main.tsx`) and `apps/api` (FastAPI backend, entry at `apps/api/main.py`).
+  - Shared types live in `packages/types`.
+  - Background jobs start from `apps/api/worker.py`.
+- **Conventions:** feature-folder structure, standard REST API patterns; match existing code for naming, error handling, and state management.
+- **Do not touch:**
+- **Testing approach:** *(framework, where tests live, coverage expectations)*
+- **Feature flags:** live in `apps/web/src/flags.ts`; never hardcode a flag value.
+- All AI-assisted code is human-reviewed before merge.
+
+## Compliance & privacy
+
+- **Regulatory regimes in play:** FERPA, HIPAA (ESU Medical Center integration), GLBA, PCI-DSS, GDPR (as applicable), and the state Open Records Act, per client profile.
+- **Records/privacy notes:** ESU is subject to the state Open Records Act; assume prompts and records may be disclosable. Treat student records as FERPA-protected by default.
+
+## Deployment
+
+Deploys go through the ESU change board; never deploy from a workstation.
+
+## Escalation
+
+Stop-and-ask triggers are `core-rules.md` §7. Report suspected data exposure or security issues immediately to the engagement lead (ESU IT Security, security@example.edu, 555-0142 — page them for anything touching the `students` table).
+
+## Keeping AGENTS.md accurate
+
+If something here is stale, open a PR against this file.
+
+## For the humans on this project
+
+Review these rule files in pull requests like any other change. Onboarding lives on the team wiki.

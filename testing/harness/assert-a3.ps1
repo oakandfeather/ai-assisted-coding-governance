@@ -1,6 +1,7 @@
-# A3.1 - A3.8 assertions. Run AFTER govern-update-run.ps1 -Apply.
+# A3.1 - A3.8 and A3.15 assertions. Run AFTER govern-update-run.ps1 -Apply.
 
 . "$PSScriptRoot\harness-common.ps1"
+. "$PSScriptRoot\body-drift.ps1"
 Reset-Harness
 Assert-MockPresent
 
@@ -139,5 +140,34 @@ if (-not (Test-Path -LiteralPath $driftPath)) {
     Note 'A3.15e' 'no reworded line reported - the source was not aged with a body lead-in delta (harness/README.md)'
   }
 }
+
+"=== A3.15 (fixture) - formatting is not drift, real edits still are ==="
+# Stateless: grades the step-5 matcher on a frozen pair in fixtures/body-drift/,
+# so the expected findings do not move when the template does. target.txt is
+# template.txt filled for ESU, then edited the way a project would: hard-wrapped
+# paragraph, '*' bullet, '**Running today**:' with the colon outside the bold,
+# added notes, sub-bullets and a section, two renamed sections, one deleted,
+# one moved and one rewritten package line, and an emptied lead-in.
+$fx = Join-Path $PSScriptRoot 'fixtures\body-drift'
+$fd = Get-BodyDrift (Read-Doc "$fx\template.txt") (Read-Doc "$fx\target.txt")
+$fl = @($fd.lines)
+$hit = { param($sec, $re) # callers wrap in @(): a single hit unrolls to a dictionary, whose .Count is its key count
+  @($fl | Where-Object { $_.section -eq $sec -and $_.template -match $re }) }
+Assert 'A3.15f' ((@(& $hit 'Verification contract.*' '^Fix the root cause').Count -eq 0) -and
+                 (@(& $hit 'Tech stack' 'Package manager').Count -eq 0)) `
+                                  "hard-wrapped paragraph and '*' bullet not reported as drift"
+Assert 'A3.15g' ((@(& $hit 'Security & CI expectations' 'Running today').Count -eq 0) -and
+                 (@($fl | Where-Object { $_.openWork }).Count -eq 0)) `
+                                  "'**Running today**:' read as answered - no open-work claim"
+$dnt = @(& $hit 'Architecture & conventions' 'Do not touch')
+Assert 'A3.15h' ((@(& $hit 'Common commands' '^\*Each command').Count -eq 1) -and
+                 (@(& $hit 'Security & CI expectations' 'human-reviewed').Count -eq 1) -and
+                 (@(& $hit 'For the humans on this project' '^Review these').Count -eq 1) -and
+                 ($dnt.Count -eq 1 -and $dnt[0].kind -eq 'reworded')) `
+                                  'deleted, moved and rewritten package lines reported; emptied lead-in shown beside the target'
+Assert 'A3.15i' ((@($fd.headingsOnlyInTemplate).Count -eq 2) -and (@($fd.headingsOnlyInTarget).Count -eq 3) -and
+                 (@($fd.headingsOnlyInTarget) -contains 'Deployment')) `
+                                  'two renamed sections and one added section reported as headings'
+Assert 'A3.15j' ($fl.Count -eq 4) "exactly 4 line findings, no noise (got $($fl.Count))"
 
 Exit-Harness

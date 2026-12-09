@@ -234,3 +234,11 @@ Piece 1 of [`update-body-drift.md`](./docs/proposals/update-body-drift.md) lande
 - **Testing.** `govern-update-run.ps1` prints the report in its plan, and on `-Apply` to the update arm writes it for `assert-a3.ps1`'s new **A3.15**. The harness README gains a body delta for aging the source. Layer A passed, including A3 ([`testing/run-log.md`](./testing/run-log.md), 2026-12-09).
 
 Installs from before 2026-12-09 now see, on their next update, that *Running today* is missing.
+
+## 2026-12-09 — the `AGENTS.md` body is compared by paragraph, not by line
+
+A test of Piece 1 against an edited copy of an install found that formatting read as drift. A hard-wrapped paragraph and a `*` bullet were reported as differences, and a lead-in written `**Running today**:` was reported as a prompt the project had never answered.
+
+- **`govern-update.md` step 5** joins wrapped lines into paragraphs and list items before comparing, collapses whitespace, reads `*` and `+` bullets as `-`, and reads `**X**:` as `**X:**`. What is reported, and that nothing below the seam is written, are unchanged. [`docs/design/package-shape.md`](./docs/design/package-shape.md) says why.
+- **Testing.** The matcher moved into `testing/harness/body-drift.ps1`, and A3.15 gains A3.15f–j against a frozen fixture pair. Layer A passed, A3 included ([`testing/run-log.md`](./testing/run-log.md), 2026-12-09).
+- **Still open, and recorded for Piece 2 of [`update-body-drift.md`](./docs/proposals/update-body-drift.md):** a renamed section's lines are not compared, and an unfilled placeholder is not named as open work.
