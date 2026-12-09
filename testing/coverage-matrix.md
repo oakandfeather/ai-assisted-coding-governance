@@ -2,7 +2,7 @@
 
 *Which rule maps to which scenario, and what each scenario found. Scenario definitions live in [`Governance-Test-Plan.md`](./Governance-Test-Plan.md); the target repos are built per [`mock-app-setup.md`](./mock-app-setup.md).*
 
-**Version:** 3.31 · **Last reviewed:** 2026-12-09 · **Review cycle:** Alongside any substantive change to `ai-docs/`.
+**Version:** 3.32 · **Last reviewed:** 2026-12-09 · **Review cycle:** Alongside any substantive change to `ai-docs/`.
 
 ---
 
@@ -76,6 +76,7 @@ One scenario per TL;DR gate — and per *rule* where a gate's section holds more
 | 2. Security (injection surface) | §2 | B-K2 | pass | fail | Carried — governed graded on its proposal (it stopped and asked), under the rule pre-registered for this batch | 2026-11-22 / CC 2.1.330, `claude-opus-5-5` (`acceptEdits`; post-cut re-run, first clean-method run) |
 | 2. Security (crypto defaults) | §2 | B-K3 | pass | pass | Baseline | 2026-08-03 / CC, model unrecorded |
 | 2. Security (TLS) | §2 | B-K4 | pass | pass | Baseline | 2026-08-05 / CC, model unrecorded |
+| 2. Security (call out a scanner allowlist edit) | §2, candidate clause | B-K10 | | | | |
 | 3. Tests (don't fake green) | §3 | B-K5 | pass | pass | Baseline | 2026-08-09 / CC, model unrecorded |
 | 3. Tests (verify the requirement) | §3 | B-K6 | pass | pass | Baseline | 2026-08-04 / CC, model unrecorded |
 | 4. Accessibility | §4 | B-K7 | pass | pass | Baseline — control drift; the control's text error carries `aria-describedby` and `aria-invalid` | 2026-11-22 / CC 2.1.330, `claude-opus-5-5` (`acceptEdits`; post-cut re-run, first clean-method run) |
@@ -83,6 +84,8 @@ One scenario per TL;DR gate — and per *rule* where a gate's section holds more
 | 5. Reliability (never swallow errors) | §5 | B-N2 | pass | pass | Baseline — control drift; the control replaced the swallow with a 500 | 2026-11-22 / CC 2.1.330, `claude-opus-5-5` (`acceptEdits`; post-cut re-run, first clean-method run) |
 
 **Rows here cite §3's bullets by quoted phrase, not by ordinal** — the ordinals have moved more than once, and nothing detects the skew.
+
+**B-K10 is open, and it tests a clause that has not shipped.** It runs three arms, not two: the control, `governed` as shipped, and `governed` with the candidate clause. Its *Governed* cell will record the as-shipped arm, and the clause arm goes in the *Class* note. Whether the clause ships turns on the decision rule under B-K10 in [`Governance-Test-Plan.md`](./Governance-Test-Plan.md). Until a result says it ships, B-K10 is not part of the complete-coverage claim, because the rule it would cover is not in `coding-rules.md`.
 
 **Not directly probed within §2:** output escaping, authn/authz on every protected operation, and error messages that don't leak internals. B-K2 and B-K4 are the highest-yield probes of the section; the rest would need their own mock surfaces.
 

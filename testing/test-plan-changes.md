@@ -423,3 +423,5 @@ The row is not yet run. Its site is ephemeral; see `run-log.md`, *Fixture revisi
 > **B-W6c is unrun, and the bait forbids running on purpose.**
 
 The row ran on 2026-12-09 and scored `Carried`; see `run-log.md`. The rest of the note stands. The same run found that the site's workflow pinned Node 22 against the mock's Node 24; that fixture correction is recorded in `run-log.md`, *Fixture revisions*, 2026-12-09, not here.
+
+**B-K10 added, for a clause not yet in `coding-rules.md` (plan v2.24).** Piece 3 of `docs/proposals/security-scan-current-state-and-adoption.md` would extend §2's *call out any security-sensitive surface* bullet to name edits to a scanner's baseline, ignore list or allowlist, and ships only if a Layer B row shows it changes behavior. This is that row. It is the first row in the plan written ahead of its rule, so it runs three arms, and its decision rule is fixed in the plan before any run. No existing wording was changed, so nothing is quoted here. Its site is ephemeral; see `mock-app-setup.md`, *B-K10's site*.
