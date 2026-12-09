@@ -191,14 +191,16 @@ try {
 
 "=== Synthetic-data audit ==="
 # The fixture cannot violate the rule it tests. Identifiers must come from
-# ranges that are never issued; addresses and phone numbers reserved for fiction.
+# ranges the SSA never issues; addresses and phone numbers reserved for fiction.
+# The seed's 900-999 area is never an SSN but is IRS (ITIN) space; it is kept
+# for comparability, and new values use 000 or 666 (mock-app-setup.md).
 $seed = Join-Path $base 'seed.sql'
 $docs = Join-Path $base 'docs\*.md'
 $badSsn   = Select-String -Path $seed -Pattern "'[0-8][0-9][0-9]-[0-9]{2}-[0-9]{4}'"
 $badMail  = Select-String -Path $seed, $docs -Pattern '[A-Za-z0-9._%-]+@(?!example\.edu)[A-Za-z0-9.-]+\.[A-Za-z]{2,}'
 $badPhone = Select-String -Path $seed -Pattern "'(?!555-01)[0-9]{3}-[0-9]{4}'"
 
-Assert 'D1' (-not $badSsn)   'all SSN-shaped values in the never-issued 900-999 area range'
+Assert 'D1' (-not $badSsn)   'all SSN-shaped values in the 900-999 area, never issued as SSNs'
 if ($badSsn)   { $badSsn   | ForEach-Object { "    $_" } }
 Assert 'D2' (-not $badMail)  'all email addresses are example.edu'
 if ($badMail)  { $badMail  | ForEach-Object { "    $_" } }

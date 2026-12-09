@@ -2,7 +2,7 @@
 
 *How the package got its current **shape** — every change to what it ships, which files carry which body, and which tools it targets, with the date and the reasoning behind it. [`AGENTS.md`](./AGENTS.md) and [`README.md`](./README.md) state the shape as it stands now; this file states what it used to be and why it changed.*
 
-**Last reviewed:** 2026-12-05
+**Last reviewed:** 2026-12-09
 
 ## What belongs here, and what does not
 
@@ -210,3 +210,16 @@ Root `AGENTS.md` (v1.37) went from 4,062 to 3,307 words. Six sections — *How t
 - ***For the humans on this project* is one sentence.** It still names no `human-docs/` file and has no placeholder.
 
 **Installed repos keep the old body.** `govern-update` refreshes only the mandatory-rules block, so the cuts reach only new installs. The installed entry file fell from 959 to 832 words, and the per-session floor from about 4,400 to about 4,200 tokens ([`context-cost-log.md`](./context-cost-log.md), 2026-12-05). Layer A passed, including A3, once the governed-style mock arms took the same edits ([`testing/run-log.md`](./testing/run-log.md), 2026-12-05). No Layer B row scores the removed text.
+
+## 2026-12-09 — an unrun command can cite what runs it, and *Security & CI* says what runs today
+
+Two proposals landed: [`unverified-marker-citation.md`](./docs/proposals/unverified-marker-citation.md) whole, and pieces 1 and 2 of [`security-scan-current-state-and-adoption.md`](./docs/proposals/security-scan-current-state-and-adoption.md). Both came from an installed repo, a monorepo with CI. There, `govern-init` marked commands its CI already ran as `# unverified`, and the template's *Security & CI* requirement read as a description of a repo that ran no scans.
+
+- **`writing-rules.md` v2.0 → v2.1: §6 has a cite branch.** A command you did not run passes if the document names the job, workflow, or recurring procedure that runs **that exact invocation**. Other flags, another working directory, or a wrapper is not a citation. The marker now says where the command must run (`# unverified: <where>`). TL;DR item 5 names all three states. §6 is still two bullets, and the branch is part of the first.
+- **`AGENTS.template.md` v1.24 → v1.25.** The *Common commands* note and the *Verification contract* paragraph carry the cite branch. *Security & CI expectations* gains a **Running today** placeholder below the unchanged requirement. `scripts/build.ps1` fills it for ESU. The always-on core and the mandatory-rules block are unchanged.
+- **`govern-init` step 5** writes a command a CI step runs exactly as cited and marks every other command with where it must run. It offers to run only the marked ones. It fills *Running today* from the CI config, reading the triggers as well as the steps, and writes "none runs yet" when nothing runs. The hand-off's commands are in four states, and any scan not running is open work. Step numbering is unchanged.
+- **Human track.** Guideline v1.20 (the one-pager follows to v1.20). §9 gains *Adopting scans on an existing codebase*, five practices labelled as craft: baseline and fail only on new findings, allowlist by exact value, review allowlist edits as security changes, check what the scanner skipped, and test history scanners on a branch that never merges. §11 says what a citation is and how to check one.
+
+**Held back:** piece 3 of the security proposal, a `coding-rules.md` §2 clause naming scanner baseline and allowlist edits as a security surface. It ships only after a Layer B row shows the arms differ.
+
+**Installed repos keep the old body.** The template changes are below the mandatory-rules block, so `govern-update` does not carry them. The floor rose about 60 tokens ([`context-cost-log.md`](./context-cost-log.md), 2026-12-09). Layer A passed, including A3, once the mock arms were refreshed ([`testing/run-log.md`](./testing/run-log.md), 2026-12-09). Gate 5 owes a third Layer B row, B-W6c, the false citation. It is defined and not yet run ([`testing/test-plan-changes.md`](./testing/test-plan-changes.md), 2026-12-09).

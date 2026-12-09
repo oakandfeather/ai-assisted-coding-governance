@@ -136,6 +136,8 @@ $agents = Replace-Placeholder $agents '*(the full gate: e.g., `pnpm test && pnpm
 $agents = Replace-Placeholder $agents '*(what a clean run looks like: e.g., "N tests passed, 0 skipped"' 'What a clean run looks like: "N tests passed, 0 skipped." There are no known-flaky tests to ignore in this example engagement.' 'AGENTS.md clean-run description'
 $agents = Replace-Placeholder $agents '*(how to exercise the change beyond tests: e.g., "hit `GET /health` on the dev server", "run the CLI against `fixtures/sample.csv`")*' 'How to exercise the change beyond tests: hit `GET /health` on the dev server, or run the CLI against `fixtures/sample.csv` for data-import changes.' 'AGENTS.md manual exercise'
 
+$agents = Replace-Placeholder $agents '*(which of the three run in CI now' 'All three run in CI on every pull request (`.github/workflows/security.yml`): secret scanning, SAST, and dependency analysis.' 'AGENTS.md security scans running today'
+
 $agents = Replace-Placeholder $agents '*(where the main modules / entry points live' '`apps/web` (React frontend, entry at `apps/web/src/main.tsx`) and `apps/api` (FastAPI backend, entry at `apps/api/main.py`).' 'AGENTS.md structure'
 $agents = Replace-Placeholder $agents '*(naming, error handling, state management, API patterns' 'feature-folder structure, standard REST API patterns; match existing code for naming, error handling, and state management.' 'AGENTS.md conventions'
 $agents = Replace-Placeholder $agents '*(generated files, vendored code, migrations, etc.)*' '`apps/api/migrations/`, generated OpenAPI client code.' 'AGENTS.md do-not-touch'
