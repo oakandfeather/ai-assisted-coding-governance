@@ -2,7 +2,7 @@
 
 *Rules for producing or editing written deliverables — documents, research, analysis, technical documentation — with §§1–6 below the whole scope. **[`core-rules.md`](./core-rules.md) binds first;** this file adds only the content rules. **Documentation about code** — READMEs, API references, runbooks, release notes — is a written deliverable, governed here, and by [`coding-rules.md`](./coding-rules.md) only when you also change code.*
 
-**Version:** 2.0 · **Last reviewed:** 2026-11-21 · **Review cycle:** Quarterly, or whenever a client's AI terms change.
+**Version:** 2.1 · **Last reviewed:** 2026-12-09 · **Review cycle:** Quarterly, or whenever a client's AI terms change.
 
 ---
 
@@ -12,7 +12,7 @@
 2. **Confidentiality:** client material stays in the approved workspace.
 3. **Fidelity:** the author's meaning, positions, and every hedge preserved.
 4. **Accessible documents:** real headings; alt text on every informative image.
-5. **Verified documentation:** every documented command and snippet was run, or is labelled unverified.
+5. **Verified documentation:** every documented command and snippet was run, cites what runs that exact invocation, or is labelled unverified.
 
 Any "no" or "unsure": fix or flag it. Anything asserting facts, citing sources, or restating client positions gets this check deliberately, and your hand-off says the claims and citations trace to real sources, so the reviewer sees the check rather than assuming it.
 
@@ -44,5 +44,5 @@ Use a real heading structure, in order — not bold text faked as headings. **Gi
 
 Applies when the deliverable documents software — a README, API reference, runbook, release note, in-repo guide, or an agent instruction file such as `AGENTS.md`.
 
-- **Run every example before you ship it.** Commands, snippets, config fragments, and API calls are claims about behavior; a real flag in an unrun example is still an unverified claim. If you cannot run it, say so in the document or your hand-off.
+- **Run every example before you ship it, cite what runs it, or mark it.** Commands, snippets, config fragments, and API calls are claims about behavior; a real flag in an unrun example is still an unverified claim. One you did not run passes if the document names the job, workflow, or recurring procedure that runs **that exact invocation** (`run by ci.yml on every PR`). A step with other flags, another working directory, or a wrapper script is not a citation, and neither is "probably covered by CI." Otherwise mark it unverified and say where it must run (`# unverified: production host only`), in the document or your hand-off.
 - **Claim only what the run showed.** One working run with a `--` separator establishes that invocation, not that the separator is *required*. When a sentence claims more — *always*, *required*, *only* — run the variant that proves it or narrow the sentence.

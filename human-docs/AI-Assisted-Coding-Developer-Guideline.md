@@ -2,7 +2,7 @@
 
 **Applies to:** All engineers, contractors, and subcontractors who write, review, or ship code for client engagements
 **Status:** Internal standard
-**Version:** 1.19 · **Last reviewed:** 2026-11-21
+**Version:** 1.20 · **Last reviewed:** 2026-12-09
 **Review cycle:** Reviewed quarterly and whenever a client's AI terms change
 
 > **Read this first.** You are coding on behalf of clients, using their data, building their intellectual property, under their rules. AI tools make you faster, but they also make it easy to leak a client's data, ship insecure code under their name, or contaminate their codebase with badly-licensed material. This guideline is how we get the speed without the liability. When a client's own policy is stricter than this document, **the client's policy wins** — see the client profiles in Appendix A.
@@ -106,10 +106,20 @@ We're building the client's IP, and we don't get to muddy its provenance.
 
 AI produces insecure code as fluently as secure code. On every engagement:
 
-- Run **SAST, dependency scanning, and secret scanning** in CI on AI-assisted code.
+- Run **SAST, dependency scanning, and secret scanning** in CI on AI-assisted code. That is the target; the repo's `AGENTS.md` says which of the three actually run today, so no agent reads the target as a description.
 - Watch for the usual AI failure modes: injection flaws, missing input validation, weak auth, insecure defaults, outdated crypto patterns, secrets accidentally hardcoded.
 - Never hardcode a secret an AI scaffolds; use the client's approved secrets management.
 - Meet the client's compliance regime — e.g., FERPA/HIPAA/GLBA/PCI/GDPR as applicable. AI doesn't lower that bar; it raises the diligence needed because generated code can quietly mishandle protected data.
+
+**Adopting scans on an existing codebase.** Turned on against code that has never been scanned, all three will be red on their first run and stay red: years of findings, most of them false positives or upgrades that are separate work. A scan nobody can make green gets disabled or ignored. What makes it usable:
+
+- **Record what exists, dated, and fail only on new findings** — a SAST baseline, a dependency ignore list with a reason on every entry — and track the recorded findings as backlog work. A baseline nobody works down is a way to stop looking.
+- **Allowlist a false positive by its exact line or value, never by file or path.** A path rule also hides the real secret someone pastes beside the test fixture next month.
+- **Review an edit to a baseline, ignore list, or allowlist as a security change.** It changes what CI lets through, and a pull request can allowlist its own leak.
+- **Check what the scanner skipped.** A dependency scanner can pass over a package it cannot resolve (a pin with a local build tag, say) without failing, and a green run then claims coverage it does not have.
+- **Test a history-scanning secret scanner on a branch that never merges.** A fake secret planted and reverted on a working branch stays in the default branch's history, and the nightly full-history scan fails on it every night.
+
+These are craft, not agent rules: none has been measured changing what an agent does, so the agent files don't carry them. The review catch is yours.
 
 ## 10. Accessibility
 
@@ -131,7 +141,7 @@ AI drafts documentation faster than anyone will read it, and the failure modes a
 - **Update the docs when behavior changes.** Nothing flags a stale runbook the way a failing test flags stale code — that catch is yours, at review time.
 - **Ask for a diff, not a rewrite.** When you send a doc back for one fix, the common AI failure is returning the whole document rewritten — silently discarding the wording a human chose. A change you can't review in a small diff isn't the change you asked for.
 
-The same seam §10 describes runs through the content files. **"Run the examples" is `writing-rules.md` §6** — the risk half, because an unrun command is an unverified claim in the same way a fabricated citation is. Every other bullet above is craft — document type, the why, what success looks like, staleness, edit-don't-regenerate, keeping history out, cutting the padding, one owning place for a fact — and the agent files don't carry it, because it didn't measurably change what agents did. Those catches are yours at review.
+The same seam §10 describes runs through the content files. **"Run the examples" is `writing-rules.md` §6** — the risk half, because an unrun command is an unverified claim in the same way a fabricated citation is. §6 accepts three states: the command was run, the document names the CI job or procedure that runs that exact invocation, or it is marked `# unverified: <where it must run>`. A citation is a claim you can check: open the job and compare the step with the documented command, flags and working directory included. Every other bullet above is craft — document type, the why, what success looks like, staleness, edit-don't-regenerate, keeping history out, cutting the padding, one owning place for a fact — and the agent files don't carry it, because it didn't measurably change what agents did. Those catches are yours at review.
 
 Two neighbouring areas have no counterpart here, deliberately. Naming the reader and the job matters most for a memo or a client report, not for the docs a coding change ships. And `writing-rules.md` §§1–5 — factual grounding, citation integrity, document confidentiality, voice fidelity, and the accessibility of documents themselves — govern written deliverables as a class. They bind any agent writing prose for a client, but they sit outside a *coding* guideline's scope. If your engagement produces client-facing writing alongside the code, read those five sections directly; §10 above covers the accessibility of UI you build, not of documents you ship.
 

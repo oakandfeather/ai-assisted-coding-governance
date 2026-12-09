@@ -8,7 +8,7 @@
 >
 > **Last step.** Retitle the copy to `# AGENTS.md`, delete this banner — everything from the `(template)` title down to the `Version:` line — and delete the closing footnote at the bottom. Both describe the template rather than the project, and this banner's `../AGENTS.md` link does not resolve outside this repo.
 
-**Version:** 1.24 · **Last reviewed:** *(date)* · **Active client:** *(client name)*
+**Version:** 1.25 · **Last reviewed:** *(date)* · **Active client:** *(client name)*
 
 Guidance for AI agents working in this repository.
 
@@ -44,7 +44,7 @@ Guidance for AI agents working in this repository.
 
 ## Common commands
 
-*A command nobody has run here ends `# unverified` ([`writing-rules.md`](./ai-governance/writing-rules.md) §6); drop the marker once someone runs it.*
+*Each command was run here, names what runs that exact invocation (`# run by ci.yml on every PR`), or ends `# unverified: <where it must run>` ([`writing-rules.md`](./ai-governance/writing-rules.md) §6); drop the marker once someone runs it.*
 
 ```bash
 # Install dependencies
@@ -68,7 +68,7 @@ Guidance for AI agents working in this repository.
 
 ## Verification contract — definition of done
 
-A change is **done** only when all of these hold (discipline: `ai-governance/core-rules.md` §10). Same marker as the commands above: a gate nobody has actually run here ends `— unverified`, and loses that marker once someone runs it.
+A change is **done** only when all of these hold (discipline: `ai-governance/core-rules.md` §10). Same rule as the commands above: each gate names what runs it, or ends `— unverified: <where it must run>` and loses that marker once someone runs it.
 
 - *(the full gate: e.g., `pnpm test && pnpm lint && pnpm build` exits 0 with no new warnings)*
 - *(what a clean run looks like: e.g., "N tests passed, 0 skipped" — note any known-flaky tests or pre-existing failures the agent should not chase)*
@@ -79,6 +79,7 @@ Fix the root cause — never weaken or skip a check to make it pass. Report veri
 ## Security & CI expectations
 
 - Run SAST, secret scanning, and dependency/software-composition analysis in CI on all changes.
+- **Running today:** *(which of the three run in CI now, and on which changes; write "none runs yet" if none does — anything not yet running is open work)*
 - All AI-assisted code is human-reviewed before merge.
 
 ## Architecture & conventions

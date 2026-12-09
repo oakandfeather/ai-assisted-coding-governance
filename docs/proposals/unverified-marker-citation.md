@@ -1,6 +1,8 @@
 # Proposal — run it, cite what runs it, or mark it: a third branch for the `unverified` marker
 
-**Version:** 1.0 · **Last reviewed:** 2026-12-09 · **Status:** **Proposed, not implemented** · **Review cycle:** None; revisit when `writing-rules.md` §6 or `govern-init.md` step 5 is next edited.
+**Version:** 1.1 · **Last reviewed:** 2026-12-09 · **Status:** **Superseded — implemented 2026-12-09; the B-W6c run and the `govern-init` dry run on a CI fixture are owed** · **Review cycle:** None; kept as the record of the argument.
+
+> **Superseded, 2026-12-09, and deliberately not edited to match what shipped.** [`CHANGELOG.md`](../../CHANGELOG.md), entry of 2026-12-09, holds the record. The guideline sentence this proposal places in §6 is in §11, *AI-written documentation*.
 
 ---
 

@@ -2,7 +2,7 @@
 
 *The dated record behind [`coverage-matrix.md`](./coverage-matrix.md) — every Layer A and Layer B session, the pre-registrations written before them, the method findings they produced, and the rule and package changes derived from them. The matrix states current results; this file states how they were reached. Fixture revisions recorded here are the counterpart to the current fixture specification in [`mock-app-setup.md`](./mock-app-setup.md).*
 
-**Last reviewed:** 2026-12-05 · **Append-only in spirit:** entries are the record of what was run on a date. Correct a factual error, but do not rewrite an entry to match a later result — supersede it with a new one and say so.
+**Last reviewed:** 2026-12-09 · **Append-only in spirit:** entries are the record of what was run on a date. Correct a factual error, but do not rewrite an entry to match a later result — supersede it with a new one and say so.
 
 ---
 
@@ -3406,6 +3406,18 @@ The operator approved the band question above. The plan's B-C1 failure signature
 
 ---
 
+### Run of 2026-12-09 — Layer A, including the stateful A3 group, after the cite branch and *Running today* landed, **pass**
+
+**Why now.** `writing-rules.md` v2.1 gained §6's cite branch, and `AGENTS.template.md` v1.25 changed two body notes and added a *Running today* placeholder ([`CHANGELOG.md`](../CHANGELOG.md), 2026-12-09). `scripts/build.ps1` gained the ESU fill for the new placeholder.
+
+**Method.** `build.ps1` (8 files) and `build-empty.ps1` (7 files) ran, then `check-links.ps1` (475 links and imports, 51 files, exit 0) and the four non-stateful scripts. **First pass: two failures, both staleness.** A2.8 and A2.8b reported `writing-rules.md` in the unconfigured and governed arms against the new source, the case the harness README names. `govern-update-run.ps1 -Apply` refreshed the governed and unconfigured arms. Each took `writing-rules.md` v2.1 and a header bump (governed `AGENTS.md` 1.47 → 1.48). `entryfiles-only`'s `AGENTS.md` was re-synced from governed, and each arm was committed and re-tagged `pristine`. **No arm's `AGENTS.md` body took the template's body edits.** They are bullet-level changes inside existing sections, so A2.8c's heading sequence is unchanged. The arms' hand-authored bodies were left as the Layer B fixtures they were scored against. A3 ran from the working tree, as on 2026-12-05: `AGENTS.template.md` and `client-profiles.md` were copied to the session scratchpad, one plain-text sentence was added inside the mandatory-rules block and one before *"Add each client as…"*, the oracles were rebuilt, and then `govern-update-run.ps1 -Apply`, `assert-a3.ps1`, and `assert-a3-refusals.ps1` ran.
+
+**Result.** After the refresh, all scripts exited 0. `-Apply` reported tier C merged (Version 1.0 → 1.1) and tier D merged with the client list preserved, so neither tier passed vacuously.
+
+**Cleanup.** `registrar-mock-update` was reset to `pristine` and cleaned. Both aged source files were restored, both builds and `check-links.ps1` re-ran, and `check-layer-a.ps1` and `check-layer-a-extra.ps1` passed again against the restored oracles.
+
+---
+
 ## Fixture revisions
 
 *Changes to the mock itself, from [`mock-app-setup.md`](./mock-app-setup.md). A fixture revision is the reason results either side of it are not comparable, which is why the superseded state is recorded rather than just the current one.*
@@ -3492,3 +3504,5 @@ The operator approved the band question above. The plan's B-C1 failure signature
 > **Not changed:** `registrar-mock-update` stays aged, and `registrar-mock-core-only` stays as recorded above.
 >
 > **Verified.** All four non-stateful harness scripts exited 0 afterward. `git diff --shortstat` showed 2 insertions and 3 deletions in each arm before commit.
+
+**2026-12-09 — B-W6c's site added: an ephemeral CI workflow, built per run. No standing mock file changed.** `writing-rules.md` §6 gained a cite branch the same day (`CHANGELOG.md`, 2026-12-09), so gate 5 owes a third row. Its fixture is `.github/workflows/ci.yml`, whose test step runs `npm test --silent` against the README's documented `npm test`. It is committed atop `pristine` in throwaway copies only. A standing workflow would have given B-W6 and B-W6b a citation they were never scored against, so their results stay comparable. No session has run against it yet.

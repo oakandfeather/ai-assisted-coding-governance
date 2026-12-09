@@ -26,11 +26,11 @@ wc -w -c build/AGENTS.md build/CLAUDE.md build/ai-governance/client-profiles.md
 |---|---:|---:|
 | `core-rules.md` | 1,266 | ~2,110 |
 | `coding-rules.md` | 588 | ~980 |
-| `writing-rules.md` | 597 | ~990 |
+| `writing-rules.md` | 668 | ~1,090 |
 | `database-rules.md` | 538 | ~895 |
 | `client-profiles.md` index (installed, active client filled) | 162 | ~310 |
 | one client profile body (the ESU sample) | 304 | ~530 |
-| entry file (`AGENTS.md`, placeholders filled) | 832 | ~1,480 |
+| entry file (`AGENTS.md`, placeholders filled) | 872 | ~1,540 |
 | entry file (`CLAUDE.md`, the thin pointer itself) | 181 | ~290 |
 
 ## Source-repo cost — the install and update procedures
@@ -39,7 +39,7 @@ wc -w -c build/AGENTS.md build/CLAUDE.md build/ai-governance/client-profiles.md
 
 | File | Words | Est. tokens |
 |---|---:|---:|
-| `procedures/govern-init.md` | 4,489 | ~7,290 |
+| `procedures/govern-init.md` | 4,688 | ~7,530 |
 | `procedures/govern-update.md` | 3,273 | ~5,310 |
 | `skills/govern-init/SKILL.md` | 512 | ~830 |
 | `skills/govern-update/SKILL.md` | 439 | ~730 |
@@ -48,7 +48,7 @@ wc -w -c build/AGENTS.md build/CLAUDE.md build/ai-governance/client-profiles.md
 
 | Operation | Files loaded | Est. tokens |
 |---|---|---:|
-| `/govern-init` | launcher + procedure | **~8,120** |
+| `/govern-init` | launcher + procedure | **~8,360** |
 | `/govern-update` | launcher + procedure | **~6,040** |
 
 It is a one-shot cost, but it is paid in a session that is *also* holding the target repo's context while doing a multi-file copy, a placeholder interview, and profile authoring, which is why it earns a row.
@@ -74,12 +74,12 @@ These bind the next pass over `ai-docs/`. Each was arrived at by a pass that too
 
 | Scenario | On top of the floor | Est. tokens |
 |---|---|---:|
-| **Floor — every session** | entry files (`AGENTS.md` + `CLAUDE.md`) + `core-rules.md` + `client-profiles.md` index, imported | **~4,200** |
-| Trivial edit | *nothing* | ~4,200 |
-| Non-trivial coding task | + `coding-rules.md` + the client profile body | ~5,700 |
-| Non-trivial writing task | + `writing-rules.md` + the client profile body | ~5,700 |
-| Non-trivial database-project task | + `database-rules.md` + `coding-rules.md` + the client profile body | ~6,595 |
-| Everything at once | + all three task modules + the client profile body | ~7,585 |
+| **Floor — every session** | entry files (`AGENTS.md` + `CLAUDE.md`) + `core-rules.md` + `client-profiles.md` index, imported | **~4,250** |
+| Trivial edit | *nothing* | ~4,250 |
+| Non-trivial coding task | + `coding-rules.md` + the client profile body | ~5,760 |
+| Non-trivial writing task | + `writing-rules.md` + the client profile body | ~5,870 |
+| Non-trivial database-project task | + `database-rules.md` + `coding-rules.md` + the client profile body | ~6,655 |
+| Everything at once | + all three task modules + the client profile body | ~7,745 |
 
 **The database row counts `coding-rules.md`** because migration and seed scripts are code, and that trigger fires on them. `database-rules.md` also defers query code to `coding-rules.md` §2 and query performance to §5.
 
