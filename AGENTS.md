@@ -1,6 +1,6 @@
 # AGENTS.md
 
-**Version:** 1.44 · **Last reviewed:** 2026-12-09 · **Active client:** none (internal repository)
+**Version:** 1.45 · **Last reviewed:** 2026-12-09 · **Active client:** none (internal repository)
 
 Guidance for AI agents working in this repository — the source repo for the AI-assisted coding governance package. This repo applies its own rules to itself.
 

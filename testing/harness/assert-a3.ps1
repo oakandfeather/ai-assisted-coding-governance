@@ -238,7 +238,10 @@ $dup = @($bd.droppedUpstream)
 Assert 'A3.16d' (($dup.Count -eq 1) -and ($dup[0].section -eq 'Architecture & conventions') -and ($dup[0].target -match 'Feature flags')) `
                                   "the one line dropped upstream that the target still carries is listed ($($dup.Count))"
 $bo = @(Get-BodyOffers $fxS $fxT $fxB)
-$bk = ($bo | ForEach-Object { "$($_.kind):$($_.section)" } | Sort-Object) -join ', '
+# Ordinal sort: Sort-Object is culture-aware and ignores the hyphen, so its
+# order of 'remove:' and 'remove-section:' depends on the machine.
+$bkA = [string[]]@($bo | ForEach-Object { "$($_.kind):$($_.section)" }); [Array]::Sort($bkA, [StringComparer]::Ordinal)
+$bk = $bkA -join ', '
 Assert 'A3.16e' (($bk -eq 'insert:Common commands, insert:Keeping this file accurate, remove-section:Deployment, remove:Architecture & conventions') -and
                  ((Invoke-BodyOffers $fxT $bo @()) -ceq $fxT)) `
                                   "only upstream findings offered, removals of dropped and retired text included, default keep ($bk)"
@@ -249,5 +252,11 @@ $rm = @($bo | Where-Object { $_.kind -like 'remove*' })
 Assert 'A3.16f' ((@(Get-BodyOffers $fxS $ba $fxB).Count -eq 0) -and ($ba -notmatch 'Feature flags') -and ($ba -notmatch '## Deployment') -and
                  ([regex]::Matches($ba, "\n[ \t]*\n[ \t]*\n").Count -eq 0) -and (@($rm | Where-Object { $_.answered }).Count -eq 2)) `
                                   'accepted: dropped line and retired section removed, no doubled blank line, nothing left; both flagged as answers'
+# A project line added to the retired section keeps the section from being
+# offered: the base's one placeholder prompt vouches for one line, not two.
+$fxT2 = $fxT.Replace('never deploy from a workstation.', "never deploy from a workstation.`n`n- Rollbacks: run ``make rollback``.")
+$bk2 = (@(Get-BodyOffers $fxS $fxT2 $fxB) | ForEach-Object { $_.kind }) -join ','
+Assert 'A3.16g' (($bk2 -notmatch 'remove-section') -and ((Get-BodyDrift $fxS $fxT2 $fxB).retiredHeadings -contains 'Deployment')) `
+                                  "retired section holding a project line is reported, not offered for removal ($bk2)"
 
 Exit-Harness

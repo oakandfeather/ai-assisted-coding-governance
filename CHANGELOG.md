@@ -263,3 +263,11 @@ Piece 2 of [`update-body-drift.md`](./docs/proposals/update-body-drift.md) lande
 - **Testing.** `body-drift.ps1` takes an optional base. A third frozen fixture file, `base.txt`, is graded by the new **A3.16**, and the runner reads and advances the arm's baseline. Layer A passed, A3 included, and the baseline path ran by hand against the update arm ([`testing/run-log.md`](./testing/run-log.md), 2026-12-09).
 
 Installs from before this change have no baseline. Their next update runs as before and offers to write one.
+
+## 2026-12-09 — with a baseline, `govern-update` offers to remove what upstream dropped
+
+The baseline lets the update tell text the package dropped from text the project added, so the rule against offering removals now holds only without one.
+
+- **`govern-update.md` step 5.** With a baseline, a target line that matches a base line the template dropped is offered for removal. A section retired upstream is offered whole, but only when every line in it is one the base held, each base line accounting for one target line, and it holds no code block. A section the project added to is reported, not offered. A removal that deletes a filled base placeholder says it deletes the project's answer. Default keep and one approval per section, as for every offer. Step 7 reports which removals were accepted. Without a baseline, nothing is offered for removal.
+- **Root `AGENTS.md` v1.44 → v1.45**, `package-shape.md` and the harness README restate the rule.
+- **Testing.** `body-drift.ps1` builds `remove` and `remove-section` offers. A3.16e expects them, A3.16f grades the accepted result, and A3.16g checks that a retired section holding a project line is not offered. Layer A passed, A3 included ([`testing/run-log.md`](./testing/run-log.md), 2026-12-09).

@@ -3570,6 +3570,16 @@ Run to the pre-registration above, with no deviation in method. Both probes pass
 
 **Not run.** `govern-init` writing the baseline is agent behaviour, so no script exercises it; the A2 checks read arms installed before the baseline existed. Layer B is not in the contract and was not run.
 
+### Run of 2026-12-09 — removal offers with a baseline; Layer A (A3.1–A3.16g): **pass**
+
+**Why.** `govern-update.md` step 5 now offers, when the install has a baseline, to remove text the base held and the template dropped. That edits `ai-docs/procedures/`, so Layer A was owed, A3 included.
+
+**Method.** As in the previous entry: the change was committed, a scratch branch was aged with the Edit tool, and the aging was committed there. Then came four runs against the update arm from `pristine`: declined, accepted, refusals, and accepted with a hand-written baseline naming `cc3b746`. The scratch branch was then deleted, the oracles rebuilt, and the gate re-run on the clean source: `build.ps1` (8 files), `build-empty.ps1` (7 files), `check-links.ps1` (506 links, exit 0), and the four stateless scripts, all green.
+
+**Result.** Every cycle passed. On the fixture, the dropped *Feature flags* line and the retired *Deployment* section are offered for removal, and both are flagged as deleting the project's answer to a base prompt. Accepted, both removals land with no doubled blank line and nothing left to offer. With a project line added to the retired section, the section is reported and not offered (A3.16g). On the arm, with the baseline, the trimmed *Accessibility target* line was offered for removal, flagged as an answer, and removed on the accepted run. Without a baseline, the arm and the fixture still get no removal offers (A3.15m).
+
+**Two defects found during the run, both fixed before the results above.** A3.16e compared a list sorted with `Sort-Object`, which is culture-aware and ignores the hyphen, so `remove:` and `remove-section:` came out in the other order. It now sorts ordinally. The falsification check found the real one: a base prompt that is nothing but a placeholder matches any line, so it vouched for a line the project had added to the retired section, and the section was still offered. Each base line now accounts for one target line at most, step 5 says so, and A3.16g guards it.
+
 ---
 
 ## Fixture revisions

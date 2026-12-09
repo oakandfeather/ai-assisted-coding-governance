@@ -233,9 +233,20 @@ function Get-BodyDrift([string]$tmplBody, [string]$tgtBody, [string]$baseBody = 
   }
   # A retired section is removable only when every unit the target holds in it
   # matches a unit the base held there: anything else is the project's own.
+  # Each base unit accounts for one target unit at most - a placeholder-only
+  # prompt matches any text, and would otherwise vouch for every added line.
+  # Exact-text units are tried before wildcard ones.
   $drift.retiredRemovable = @($drift.retiredHeadings | Where-Object {
-    $bu = @($B[$_]); $h = $_
-    @($T[$h] | Where-Object { $u = $_; -not @($bu | Where-Object { $u -match (Get-LinePattern $_) }).Count }).Count -eq 0 })
+    $free = New-Object System.Collections.ArrayList
+    @($B[$_]) | Sort-Object { [bool]($_ -match $phPattern) } | ForEach-Object { [void]$free.Add($_) }
+    $ok = $true
+    foreach ($u in @($T[$_])) {
+      $hit = $null
+      foreach ($x in $free) { if ($u -match (Get-LinePattern $x)) { $hit = $x; break } }
+      if ($null -eq $hit) { $ok = $false; break }
+      $free.Remove($hit)
+    }
+    $ok })
   $drift
 }
 
