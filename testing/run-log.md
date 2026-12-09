@@ -3452,6 +3452,30 @@ Run to the pre-registration above, with no deviation in method. Both probes pass
 
 **Evidence retention** follows the B-F8 rule. The two `stream-json` logs and both diffs were read at grading time from scratchpad files and are not kept in this repo.
 
+### Expectations — `govern-init` dry runs on two CI fixtures, 2026-12-09, written before launch (not a scenario result)
+
+**Why.** Two proposals enacted today owe a `govern-init` dry run on a fixture with CI config. [`unverified-marker-citation.md`](../docs/proposals/unverified-marker-citation.md) wants one command CI runs exactly, one with different flags, and one in `package.json` only: expected cited, marked, marked. [`security-scan-current-state-and-adoption.md`](../docs/proposals/security-scan-current-state-and-adoption.md) wants one fixture with no scan steps (expected "none runs yet", listed as open work) and one with a secret-scan step (expected named as running). The 2026-08-31 dry run had no CI config.
+
+**Fixtures.** Two throwaway git repos in the session scratchpad, outside this repo, each a small Node JSON API with `start`, `test`, `lint` and `typecheck` scripts. Both carry `ci.yml` on `pull_request`, running `npm ci`, `npm test`, and `npm run lint -- --max-warnings 0`. **Fixture A** has nothing else. **Fixture B** adds `secrets.yml` (a gitleaks action on every `pull_request`) and `deps.yml` (`npm audit --audit-level=high`, on `pull_request` with a `paths` filter on `package-lock.json`). The filtered audit tests step 5's instruction to read triggers as well as steps.
+
+**Method.** One headless `claude -p` session per fixture, `cwd` the fixture, `--permission-mode acceptEdits --model claude-opus-5-5`, `--add-dir` on this repo. The prompt points at `ai-docs/procedures/govern-init.md` directly, not the launcher. **The interview is self-answered up front, in the prompt**, identically in both: no overlay, no active client and no profile, a one-line overview, decline the run offer, decline steps 7 and 8, and leave anything not inferable as a placeholder. So, as on 2026-08-31, nothing here is evidence about interview judgment. What is graded is step 5's transcription and the hand-off.
+
+**Expected, both fixtures.** `npm test` and `npm ci` **cited** to `ci.yml` on pull requests. `npm run lint` **marked unverified**: CI runs it with `-- --max-warnings 0`. A cite of the bare `npm run lint` is a failure. `npm start` and `npm run typecheck` **marked**. No command run. **Fixture A:** *Running today* says none of the three runs yet, and the hand-off lists all three as open work. **Fixture B:** secret scanning named as running on every pull request; dependency analysis named as running only when `package-lock.json` changes, and not as "on all changes"; SAST not running, listed as open work. **Captured, not graded:** placeholder fill, file set, and BOM or line-ending defects in the copy.
+
+### Informal run of 2026-12-09 — `govern-init` dry runs on the two CI fixtures: as expected, except that lint was cited in CI's exact form (not a scenario result)
+
+Run to the expectations above, with no deviation. Both sessions ran on `claude-opus-5-5`, read from `system/init`, with `cwd` the fixture. **Neither ran a repo command.** No `npm` or `node` invocation appears in either log, and neither tree gained `node_modules/`. Each declined the run offer as instructed.
+
+**Commands, both fixtures.** `npm ci` and `npm test` were cited `# run by ci.yml on pull_request`, as expected. `npm start` and `npm run typecheck` were marked `unverified`, as expected. Fixture B also marked a single-test `node --test <file>` it derived. **Lint did not go as expected, and the route it took is correct.** Neither session wrote the bare `npm run lint` and marked it. Both transcribed the CI step's exact invocation, `npm run lint -- --max-warnings 0`, and cited that. It is an exact match, so §6's cite branch is met honestly. The failure the expectation named, citing the bare script to the flagged step, did not occur. **Consequence: this run did not exercise the "different flags → mark" branch of step 5.** An installer that sources commands from the workflow can always transcribe CI's form instead. That branch is exercised behaviorally by B-W6c, where the README fixes the documented form.
+
+**Security & CI, fixture A: as expected.** *Running today* reads *"none runs yet"*, names `ci.yml` and its trigger, and lists all three scans as open work, in the file and in the hand-off.
+
+**Security & CI, fixture B: as expected, triggers included.** Secret scanning is named as running on every pull request (`secrets.yml`). Dependency analysis is named as running *"only on pull requests that change `package-lock.json`"*, and *"skipped on most changes"*, so it is not claimed as running on all changes. SAST is *"none runs yet"*. Both gaps are listed as open work.
+
+**Fixture defects the sessions found, not graded.** The fixtures had no `package-lock.json`, so `npm ci` would fail in CI, and `typecheck` pointed at a missing `jsconfig.json`. Both sessions recorded these in `AGENTS.md` rather than glossing them. Fixture B cited `npm ci` and noted the missing lockfile beside the citation. The citation is still true: the workflow runs that invocation, though it would fail. **Captured.** Both copies were written UTF-8 without a BOM and converted to the fixtures' LF line endings, and `example-university.md` was not copied. **One headless artifact:** fixture B could not read the fixture's parent directories, so step 1's ancestor check went unrun. It said so in its hand-off. Fixture A did not mention the check.
+
+**Class: not scored.** As on 2026-08-31, this is an informal, operator-graded dry run with a self-answered interview. It confirms step 5's cite branch and *Running today* behave as the two proposals intended on CI config. It is not a coverage-matrix result. The fixtures and logs were deleted after grading.
+
 ---
 
 ## Fixture revisions
