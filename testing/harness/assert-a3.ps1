@@ -128,8 +128,10 @@ if (-not (Test-Path -LiteralPath $driftPath)) {
   $rt = @($lines | Where-Object { $_.template -match '^\- \*\*Running today:\*\*' })
   Assert 'A3.15b' (($rt.Count -eq 1) -and $rt[0].openWork -and $rt[0].kind -eq 'missing') `
                                   "missing 'Running today' line reported as an unanswered placeholder"
-  Assert 'A3.15c' (@($dr.headingsOnlyInTarget) -contains 'Compliance & accessibility') `
-                                  "pre-2026-12-05 'Compliance & accessibility' heading reported"
+  # Alone in its slot opposite the template's 'Compliance', so it pairs as a
+  # likely rename rather than standing as a one-sided heading.
+  Assert 'A3.15c' (@($dr.renamed | Where-Object { $_.template -eq 'Compliance' -and $_.target -eq 'Compliance & accessibility' }).Count -eq 1) `
+                                  "pre-2026-12-05 'Compliance & accessibility' heading reported as a likely rename of 'Compliance'"
   Assert 'A3.15d' (@($lines | Where-Object { $_.section -eq 'Tech stack' }).Count -eq 0) `
                                   'filled placeholder lines (Tech stack) not reported as drift'
   $reworded = @($lines | Where-Object { $_.kind -eq 'reworded' })
@@ -165,9 +167,20 @@ Assert 'A3.15h' ((@(& $hit 'Common commands' '^\*Each command').Count -eq 1) -an
                  (@(& $hit 'For the humans on this project' '^Review these').Count -eq 1) -and
                  ($dnt.Count -eq 1 -and $dnt[0].kind -eq 'reworded')) `
                                   'deleted, moved and rewritten package lines reported; emptied lead-in shown beside the target'
-Assert 'A3.15i' ((@($fd.headingsOnlyInTemplate).Count -eq 2) -and (@($fd.headingsOnlyInTarget).Count -eq 3) -and
-                 (@($fd.headingsOnlyInTarget) -contains 'Deployment')) `
-                                  'two renamed sections and one added section reported as headings'
-Assert 'A3.15j' ($fl.Count -eq 4) "exactly 4 line findings, no noise (got $($fl.Count))"
+# Two renamed sections: 'Keeping...' is alone in its slot, so it pairs and its
+# line is compared; 'Compliance' shares its slot with the added 'Deployment',
+# so it stays unpaired rather than risk comparing the wrong section.
+$rn = @($fd.renamed)
+Assert 'A3.15i' ((@($fd.headingsOnlyInTemplate).Count -eq 1) -and (@($fd.headingsOnlyInTemplate) -contains 'Compliance') -and
+                 (@($fd.headingsOnlyInTarget).Count -eq 2) -and (@($fd.headingsOnlyInTarget) -contains 'Deployment') -and
+                 ($rn.Count -eq 1) -and ($rn[0].template -eq 'Keeping this file accurate') -and ($rn[0].target -eq 'Keeping AGENTS.md accurate')) `
+                                  'rename paired only when alone in its slot; ambiguous slot and added section reported as headings'
+Assert 'A3.15j' ($fl.Count -eq 5) "exactly 5 line findings, no noise (got $($fl.Count))"
+$kp = @(& $hit 'Keeping this file accurate' '^If this file misses')
+Assert 'A3.15k' (($kp.Count -eq 1) -and ($kp[0].targetSection -eq 'Keeping AGENTS.md accurate')) `
+                                  "renamed section's lines compared under the pair"
+$uf = @($fd.unfilled)
+Assert 'A3.15l' (($uf.Count -eq 1) -and ($uf[0].section -eq 'Architecture & conventions') -and ($uf[0].line -match 'Testing approach')) `
+                                  'placeholder left unfilled in the target named as open work, and nothing else'
 
 Exit-Harness

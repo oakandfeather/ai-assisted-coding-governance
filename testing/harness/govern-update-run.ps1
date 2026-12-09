@@ -117,16 +117,18 @@ $tgtBodyBefore = Get-BodyAfterSeam (Read-Doc "$tgt\AGENTS.md") 'target AGENTS.md
 $drift = Get-BodyDrift $tmplBody $tgtBodyBefore
 
 "  Body drift below the seam (REPORT ONLY - nothing below the seam is written):"
-$driftCount = $drift.headingsOnlyInTemplate.Count + $drift.headingsOnlyInTarget.Count + $drift.lines.Count
+$driftCount = $drift.headingsOnlyInTemplate.Count + $drift.headingsOnlyInTarget.Count + $drift.renamed.Count + $drift.lines.Count
 if ($driftCount -eq 0) { "    body matches the template" }
 foreach ($h in $drift.headingsOnlyInTemplate) { "    HEADING only in template: $h" }
 foreach ($h in $drift.headingsOnlyInTarget)   { "    HEADING only in target  : $h" }
+foreach ($r in $drift.renamed) { "    HEADING renamed?        : template '$($r.template)' / target '$($r.target)' - lines compared under the pair" }
 foreach ($e in $drift.lines) {
   $open = if ($e.openWork) { '  [OPEN WORK: unanswered placeholder]' } else { '' }
   "    [$($e.section)] $($e.kind.ToUpper())$open"
   "      template: $($e.template)"
   if ($e.target) { "      target  : $($e.target)" }
 }
+foreach ($u in $drift.unfilled) { "    [$($u.section)] UNFILLED  [OPEN WORK: placeholder never filled]"; "      target  : $($u.line)" }
 "    (cannot tell an upstream change from a local edit - no baseline)"
 
 "--- Tier D: merge ai-governance/client-profiles.md ---"

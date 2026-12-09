@@ -8,6 +8,11 @@
 # NOT listed - without a baseline they cannot be told from the project's own
 # additions.
 #
+# A renamed section is paired when exactly one heading on each side sits
+# between the same two shared neighbours; its lines are then compared under
+# the pair. A target line still holding a *(...)* placeholder - code blocks
+# included - is listed as unfilled: open work, whatever the template says.
+#
 # Units, not physical lines (step 5): a paragraph's wrapped lines and a list
 # item's continuation lines join into one unit; whitespace runs collapse;
 # '*' and '+' list markers read as '-'; '**Lead-in**:' reads as '**Lead-in:**'.
@@ -71,19 +76,65 @@ function Get-LinePattern([string]$l) {
   '^' + ($parts -join '.+') + '$'
 }
 
+# The slot a one-sided heading sits in: the nearest shared heading before it
+# and after it, within its own side's heading order.
+function Get-SlotKey($keys, $shared, [string]$h) {
+  $i = [array]::IndexOf($keys, $h); $prev = ''; $next = ''
+  for ($j = $i - 1; $j -ge 0; $j--) { if ($shared -contains $keys[$j]) { $prev = $keys[$j]; break } }
+  for ($j = $i + 1; $j -lt $keys.Count; $j++) { if ($shared -contains $keys[$j]) { $next = $keys[$j]; break } }
+  "$prev|$next"
+}
+
+# Every target line below a heading, code blocks included, that still holds a
+# placeholder. An unfilled prompt is open work whether or not it drifted.
+function Get-UnfilledLines([string]$body) {
+  $out = New-Object System.Collections.ArrayList; $cur = $null
+  foreach ($line in ($body -split "`n")) {
+    if ($line -match '^## (.+?)\s*$') { $cur = $Matches[1]; continue }
+    if ($null -ne $cur -and $line -match $phPattern) {
+      [void]$out.Add([ordered]@{ section = $cur; line = $line.Trim() })
+    }
+  }
+  ,$out
+}
+
 # Compare two bodies (each the text after its seam). Returns the drift record
 # the runner prints and assert-a3.ps1 grades.
 function Get-BodyDrift([string]$tmplBody, [string]$tgtBody) {
   $S = Split-BodySections $tmplBody
   $T = Split-BodySections $tgtBody
-  $drift = [ordered]@{
-    headingsOnlyInTemplate = @($S.Keys | Where-Object { -not $T.Contains($_) })
-    headingsOnlyInTarget   = @($T.Keys | Where-Object { -not $S.Contains($_) })
-    lines                  = New-Object System.Collections.ArrayList
+  $sKeys = @($S.Keys); $tKeys = @($T.Keys)
+  $shared = @($sKeys | Where-Object { $T.Contains($_) })
+  $onlyS  = @($sKeys | Where-Object { -not $T.Contains($_) })
+  $onlyT  = @($tKeys | Where-Object { -not $S.Contains($_) })
+
+  # Rename pairing: a slot holding exactly one one-sided heading on each side.
+  # Anything else in a slot stays unpaired - which of two is the rename is a
+  # guess, and a wrong pair compares the wrong lines.
+  $slotS = @{}; foreach ($h in $onlyS) { $k = Get-SlotKey $sKeys $shared $h; $slotS[$k] = @($slotS[$k]) + $h }
+  $slotT = @{}; foreach ($h in $onlyT) { $k = Get-SlotKey $tKeys $shared $h; $slotT[$k] = @($slotT[$k]) + $h }
+  $renamed = New-Object System.Collections.ArrayList
+  foreach ($h in $onlyS) {
+    $k = Get-SlotKey $sKeys $shared $h
+    $a = @($slotS[$k] | Where-Object { $_ }); $b = @($slotT[$k] | Where-Object { $_ })
+    if ($a.Count -eq 1 -and $b.Count -eq 1) { [void]$renamed.Add([ordered]@{ template = $a[0]; target = $b[0] }) }
   }
-  foreach ($h in $S.Keys) {
-    if (-not $T.Contains($h)) { continue }
-    $tLines = $T[$h]
+  $pairedS = @($renamed | ForEach-Object { $_.template })
+  $pairedT = @($renamed | ForEach-Object { $_.target })
+
+  $drift = [ordered]@{
+    headingsOnlyInTemplate = @($onlyS | Where-Object { $pairedS -notcontains $_ })
+    headingsOnlyInTarget   = @($onlyT | Where-Object { $pairedT -notcontains $_ })
+    renamed                = $renamed
+    lines                  = New-Object System.Collections.ArrayList
+    unfilled               = Get-UnfilledLines $tgtBody
+  }
+  $pairs = New-Object System.Collections.ArrayList
+  foreach ($h in $shared)  { [void]$pairs.Add(@($h, $h)) }
+  foreach ($r in $renamed) { [void]$pairs.Add(@($r.template, $r.target)) }
+  foreach ($pr in $pairs) {
+    $h = $pr[0]
+    $tLines = $T[$pr[1]]
     $tLeads = @{}
     foreach ($x in $tLines) { $li = Get-LeadIn $x; if ($li -and -not $tLeads.ContainsKey($li)) { $tLeads[$li] = $x } }
     foreach ($x in $S[$h]) {
@@ -91,7 +142,7 @@ function Get-BodyDrift([string]$tmplBody, [string]$tgtBody) {
       $p = Get-LinePattern $x
       if (@($tLines | Where-Object { $_ -match $p }).Count -gt 0) { continue }
       $li = Get-LeadIn $x
-      $entry = [ordered]@{ section = $h; template = $x; hasPlaceholder = [bool]($x -match $phPattern); openWork = $false }
+      $entry = [ordered]@{ section = $h; targetSection = $pr[1]; template = $x; hasPlaceholder = [bool]($x -match $phPattern); openWork = $false }
       if ($li -and $tLeads.ContainsKey($li)) { $entry.kind = 'reworded'; $entry.target = $tLeads[$li] }
       else {
         $entry.kind = 'missing'; $entry.target = $null
