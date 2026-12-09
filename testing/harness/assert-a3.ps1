@@ -239,8 +239,15 @@ Assert 'A3.16d' (($dup.Count -eq 1) -and ($dup[0].section -eq 'Architecture & co
                                   "the one line dropped upstream that the target still carries is listed ($($dup.Count))"
 $bo = @(Get-BodyOffers $fxS $fxT $fxB)
 $bk = ($bo | ForEach-Object { "$($_.kind):$($_.section)" } | Sort-Object) -join ', '
-Assert 'A3.16e' (($bk -eq 'insert:Common commands, insert:Keeping this file accurate') -and
+Assert 'A3.16e' (($bk -eq 'insert:Common commands, insert:Keeping this file accurate, remove-section:Deployment, remove:Architecture & conventions') -and
                  ((Invoke-BodyOffers $fxT $bo @()) -ceq $fxT)) `
-                                  "only the upstream findings are offered, still no removal, still default keep ($bk)"
+                                  "only upstream findings offered, removals of dropped and retired text included, default keep ($bk)"
+# Accepted: the removals land cleanly and nothing is left to offer. Both
+# removed spans held the project's answer to a base prompt, so both say so.
+$ba = Invoke-BodyOffers $fxT $bo @('*')
+$rm = @($bo | Where-Object { $_.kind -like 'remove*' })
+Assert 'A3.16f' ((@(Get-BodyOffers $fxS $ba $fxB).Count -eq 0) -and ($ba -notmatch 'Feature flags') -and ($ba -notmatch '## Deployment') -and
+                 ([regex]::Matches($ba, "\n[ \t]*\n[ \t]*\n").Count -eq 0) -and (@($rm | Where-Object { $_.answered }).Count -eq 2)) `
+                                  'accepted: dropped line and retired section removed, no doubled blank line, nothing left; both flagged as answers'
 
 Exit-Harness

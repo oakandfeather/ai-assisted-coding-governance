@@ -176,7 +176,7 @@ foreach ($h in $drift.headingsOnlyInTemplate) {
   $o = if ($drift.localHeadings -contains $h) { '  [LOCAL: removed or renamed by the project]' } else { '' }
   "    HEADING only in template: $h$o" }
 foreach ($h in $drift.headingsOnlyInTarget) {
-  $o = if ($drift.retiredHeadings -contains $h) { '  [RETIRED UPSTREAM: reported, never offered for removal]' } else { '' }
+  $o = if ($drift.retiredHeadings -contains $h) { '  [RETIRED UPSTREAM: offered for removal when the base held every line]' } else { '' }
   "    HEADING only in target  : $h$o" }
 foreach ($r in $drift.renamed) { "    HEADING renamed?        : template '$($r.template)' / target '$($r.target)' - lines compared under the pair  [$($r.origin.ToUpper())]" }
 foreach ($e in $drift.lines) {
@@ -186,17 +186,18 @@ foreach ($e in $drift.lines) {
   if ($e.target) { "      target  : $($e.target)" }
 }
 foreach ($u in $drift.unfilled) { "    [$($u.section)] UNFILLED  [OPEN WORK: placeholder never filled]"; "      target  : $($u.line)" }
-foreach ($d in $drift.droppedUpstream) { "    [$($d.section)] DROPPED UPSTREAM, still in target - reported, never offered for removal"; "      target  : $($d.target)" }
+foreach ($d in $drift.droppedUpstream) { "    [$($d.section)] DROPPED UPSTREAM, still in target - offered for removal"; "      target  : $($d.target)" }
 if ($drift.hasBaseline) { "    (baseline ${baseSha}: LOCAL findings are the project's and are not offered)" }
 else { "    (cannot tell an upstream change from a local edit - no baseline)" }
 $offers = @(Get-BodyOffers $tmplBody $tgtBodyBefore $baseAgentsBody)
-"  Offered body edits, one approval per section, default KEEP (no removals are offered):"
+"  Offered body edits, one approval per section, default KEEP" + $(if ($drift.hasBaseline) { " (removals offered for text the base held and the template dropped):" } else { " (no baseline, so no removals are offered):" })
 if ($offers.Count -eq 0) { "    (none)" }
 foreach ($sec in @($offers | ForEach-Object { $_.section } | Select-Object -Unique)) {
   $ans = if ($AcceptBody -contains '*' -or $AcceptBody -contains $sec) { 'ACCEPT' } else { 'keep' }
   "    [$sec] -> $ans"
   foreach ($o in @($offers | Where-Object { $_.section -eq $sec })) {
-    "      $($o.kind.ToUpper()) at body line $($o.start + 1)"
+    $ans2 = if ($o.answered) { "  [REMOVES THE PROJECT'S ANSWER to a retired prompt]" } else { "" }
+    "      $($o.kind.ToUpper()) at body line $($o.start + 1)$ans2"
     foreach ($l in $o.old)   { "        - $l" }
     foreach ($l in $o.lines) { "        + $l" }
   }

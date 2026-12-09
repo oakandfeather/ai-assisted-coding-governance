@@ -186,6 +186,7 @@ function Get-BodyDrift([string]$tmplBody, [string]$tgtBody, [string]$baseBody = 
   $drift.hasBaseline     = [bool]$baseBody
   $drift.localHeadings   = @()
   $drift.retiredHeadings = @()
+  $drift.retiredRemovable = @()
   $drift.droppedUpstream = New-Object System.Collections.ArrayList
   if (-not $baseBody) {
     foreach ($e in $drift.lines)   { $e.origin = 'unknown' }
@@ -224,17 +225,28 @@ function Get-BodyDrift([string]$tmplBody, [string]$tgtBody, [string]$baseBody = 
       $li = Get-LeadIn $x; if ($li -and ($sLeads -contains $li)) { continue }
       $p = Get-LinePattern $x
       $m = @($T[$tk] | Where-Object { $_ -match $p })
-      if ($m.Count -gt 0) { [void]$drift.droppedUpstream.Add([ordered]@{ section = $sk; base = $x; target = $m[0] }) }
+      # answered: the base line was a prompt, so the target's line holds the
+      # project's answer, and removing it removes the answer too.
+      if ($m.Count -gt 0) { [void]$drift.droppedUpstream.Add([ordered]@{ section = $sk; targetSection = $tk; base = $x
+        target = $m[0]; answered = [bool]($x -match $phPattern) }) }
     }
   }
+  # A retired section is removable only when every unit the target holds in it
+  # matches a unit the base held there: anything else is the project's own.
+  $drift.retiredRemovable = @($drift.retiredHeadings | Where-Object {
+    $bu = @($B[$_]); $h = $_
+    @($T[$h] | Where-Object { $u = $_; -not @($bu | Where-Object { $u -match (Get-LinePattern $_) }).Count }).Count -eq 0 })
   $drift
 }
 
 # ---- Piece 2: offered edits (govern-update.md step 5) ----------------------
 # Each finding becomes an offer, grouped by template section. Nothing is
 # applied unless its section is accepted: Invoke-BodyOffers with no accepted
-# section returns the body unchanged. There are no removal offers - a line the
-# template dropped cannot be told from a line the project added.
+# section returns the body unchanged. Removals are offered only with a base:
+# without one, a line the template dropped cannot be told from a line the
+# project added. With one, a target line matching a base line the template
+# dropped is offered for removal, and so is a retired section whose every
+# line the base held and which holds no code block.
 
 # The target unit a template unit corresponds to: a wildcard match, else the
 # unit sharing its lead-in. A placeholder-only template unit matches anything,
@@ -309,6 +321,28 @@ function Get-BodyOffers([string]$tmplBody, [string]$tgtBody, [string]$baseBody =
     [void]$offers.Add([ordered]@{ section = $h; kind = 'insert-section'; start = $pos; end = $pos
       lines = [string[]]$sLines[$SL[$h].head..$SL[$h].last]; old = @(); order = [array]::IndexOf($sKeys, $h); list = $false })
   }
+  # Removals - with a base only (Get-BodyDrift lists nothing to remove without
+  # one). A removed span takes one blank line with it when it would otherwise
+  # leave two in a row.
+  $blank = { param($i) ($i -ge $tLines.Count) -or (-not $tLines[$i].Trim()) }
+  foreach ($d in $drift.droppedUpstream) {
+    $tu = @($TL[$d.targetSection].units | Where-Object { $_.text -eq $d.target })[0]
+    $end = $tu.end + 1
+    if ($tu.start -gt 0 -and (& $blank ($tu.start - 1)) -and (& $blank $end) -and $end -lt $tLines.Count) { $end++ }
+    [void]$offers.Add([ordered]@{ section = $d.section; kind = 'remove'; start = $tu.start; end = $end
+      lines = @(); old = [string[]]$tLines[$tu.start..($end - 1)]; order = -1; list = $tu.list; answered = $d.answered })
+  }
+  # A retired section goes whole, but never with a code block in it: units skip
+  # fenced code, so nothing showed that code was the base's.
+  $BS = if ($baseBody) { Split-BodySections $baseBody } else { @{} }
+  foreach ($h in $drift.retiredRemovable) {
+    $sec = $TL[$h]; $span = [string[]]$tLines[$sec.head..$sec.last]
+    if (@($span | Where-Object { $_ -match '^\s*```' }).Count) { continue }
+    $end = $sec.last + 1; if ($end -lt $tLines.Count -and (& $blank $end)) { $end++ }
+    [void]$offers.Add([ordered]@{ section = $h; kind = 'remove-section'; start = $sec.head; end = $end
+      lines = @(); old = [string[]]$tLines[$sec.head..($end - 1)]; order = -1; list = $false
+      answered = [bool](@($BS[$h]) -match $phPattern) })
+  }
   $offers.ToArray()  # items, not a wrapped list: callers collect with @()
 }
 
@@ -321,7 +355,7 @@ function Invoke-BodyOffers([string]$tgtBody, $offers, [string[]]$accept) {
   $lines = New-Object System.Collections.Generic.List[string]
   $lines.AddRange([string[]]($tgtBody -split "`n"))
   $sorted = $acc | Sort-Object @{ Expression = { $_.start }; Descending = $true },
-                               @{ Expression = { if ($_.kind -in 'replace','rename') { 0 } else { 1 } } },
+                               @{ Expression = { if ($_.kind -in 'replace','rename','remove','remove-section') { 0 } else { 1 } } },
                                @{ Expression = { $_.order }; Descending = $true }
   foreach ($o in $sorted) {
     $ins = New-Object System.Collections.Generic.List[string]; $ins.AddRange([string[]]$o.lines)

@@ -435,3 +435,9 @@ The row ran on 2026-12-09 and scored `Carried`; see `run-log.md`. The rest of th
 > | A3.15 | C | **Body drift reported, body not written** | Below the seam the run writes nothing: the body is unchanged byte for byte, apart from line endings. A template line that has a lead-in and a placeholder, but no counterpart in the target, is reported as open work (`Running today`). A heading found on one side only is reported (`Compliance & accessibility`). A filled placeholder line is **not** reported as drift. A body line whose lead-in matches but whose wording does not is shown beside the target's line. **Against the frozen fixture pair** in `harness/fixtures/body-drift/`: a hard-wrapped paragraph, a `*` bullet and a `**Lead-in**:` colon outside the bold are **not** reported, and nothing is claimed as open work; a deleted, a moved and a rewritten package line, an emptied lead-in, two renamed sections and one added section **are** reported, and nothing else is |
 
 **A3.16 added: the install baseline (plan v2.28).** `govern-init` step 2 now records the source commit in `ai-governance/package-baseline.md`, and `govern-update` reads the base templates from it to sort each body finding into upstream or local. A3.16 grades that sorting against a third fixture file, `base.txt`, and checks that the update arm, which predates the baseline, is reported as having none. No earlier wording is superseded. A3.15's fixture pair is unchanged, and its checks still run without a base.
+
+**A3.16 grades removal offers (plan v2.29).** With a baseline, `govern-update` now offers to remove text the base held and the template dropped. The row's offer clause read, verbatim:
+
+> Only the two upstream findings are offered, still with no removal, and the default keep leaves the body byte-identical.
+
+It now expects the dropped line and the retired section to be offered too, and an accepted run to apply them cleanly (A3.16f). The fixture is unchanged.
