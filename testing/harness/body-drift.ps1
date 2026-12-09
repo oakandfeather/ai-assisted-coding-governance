@@ -121,7 +121,14 @@ function Get-UnfilledLines([string]$body) {
 
 # Compare two bodies (each the text after its seam). Returns the drift record
 # the runner prints and assert-a3.ps1 grades.
-function Get-BodyDrift([string]$tmplBody, [string]$tgtBody) {
+#
+# With a base body (the template at the install's baseline commit, step 4),
+# each finding also gets an origin: 'local' when the base already held the
+# template's unit word for word under that heading - upstream did not move, so
+# the project did - else 'upstream'. Headings sort the same way, and base units
+# the template dropped but the target still matches are listed as
+# droppedUpstream. Without a base, origin is 'unknown'.
+function Get-BodyDrift([string]$tmplBody, [string]$tgtBody, [string]$baseBody = $null) {
   $S = Split-BodySections $tmplBody
   $T = Split-BodySections $tgtBody
   $sKeys = @($S.Keys); $tKeys = @($T.Keys)
@@ -175,6 +182,47 @@ function Get-BodyDrift([string]$tmplBody, [string]$tgtBody) {
       [void]$drift.lines.Add($entry)
     }
   }
+
+  $drift.hasBaseline     = [bool]$baseBody
+  $drift.localHeadings   = @()
+  $drift.retiredHeadings = @()
+  $drift.droppedUpstream = New-Object System.Collections.ArrayList
+  if (-not $baseBody) {
+    foreach ($e in $drift.lines)   { $e.origin = 'unknown' }
+    foreach ($r in $drift.renamed) { $r.origin = 'unknown' }
+    return $drift
+  }
+  $B = Split-BodySections $baseBody
+  # The base section a template section descends from: the same heading, else,
+  # after an upstream rename, the old name - which the target still carries.
+  $baseOf = @{}
+  foreach ($h in $S.Keys) { if ($B.Contains($h)) { $baseOf[$h] = $h } }
+  foreach ($r in $renamed) { if (-not $baseOf.ContainsKey($r.template) -and $B.Contains($r.target)) { $baseOf[$r.template] = $r.target } }
+  foreach ($e in $drift.lines) {
+    $bk = $baseOf[$e.section]
+    $e.origin = if ($bk -and ($B[$bk] -ccontains $e.template)) { 'local' } else { 'upstream' }
+  }
+  # A rename is local when the base already had the template's name.
+  foreach ($r in $drift.renamed) { $r.origin = if ($B.Contains($r.template)) { 'local' } else { 'upstream' } }
+  $drift.localHeadings   = @($drift.headingsOnlyInTemplate | Where-Object { $B.Contains($_) })
+  $drift.retiredHeadings = @($drift.headingsOnlyInTarget   | Where-Object { $B.Contains($_) })
+  # Base units the template dropped that the target still matches. Each base
+  # section maps to its template section - the same heading, or the template
+  # side of an upstream rename, whose base name is the target's - and to the
+  # target section paired with that. A retired section is reported as a
+  # heading already, so its lines are not listed again.
+  $pairOf = @{}; foreach ($pr in $pairs) { $pairOf[$pr[0]] = $pr[1] }
+  foreach ($sk in @($baseOf.Keys)) {
+    if (-not $pairOf.ContainsKey($sk)) { continue }
+    $h = $baseOf[$sk]; $tk = $pairOf[$sk]; $sUnits = $S[$sk]
+    foreach ($x in $B[$h]) {
+      if (Test-PlaceholderOnly $x) { continue }
+      if ($sUnits -ccontains $x) { continue }
+      $p = Get-LinePattern $x
+      $m = @($T[$tk] | Where-Object { $_ -match $p })
+      if ($m.Count -gt 0) { [void]$drift.droppedUpstream.Add([ordered]@{ section = $sk; base = $x; target = $m[0] }) }
+    }
+  }
   $drift
 }
 
@@ -209,12 +257,12 @@ function Get-CarriedLines([string[]]$raw, [string]$tText) {
   ,(($joined.Substring(0, $g.Index) + $answer + $joined.Substring($g.Index + $g.Length)) -split "`n")
 }
 
-function Get-BodyOffers([string]$tmplBody, [string]$tgtBody) {
-  $drift = Get-BodyDrift $tmplBody $tgtBody
+function Get-BodyOffers([string]$tmplBody, [string]$tgtBody, [string]$baseBody = $null) {
+  $drift = Get-BodyDrift $tmplBody $tgtBody $baseBody
   $SL = Split-BodyLayout $tmplBody; $TL = Split-BodyLayout $tgtBody
   $sLines = $tmplBody -split "`n"; $tLines = $tgtBody -split "`n"
   $offers = New-Object System.Collections.ArrayList
-  foreach ($e in $drift.lines) {
+  foreach ($e in @($drift.lines | Where-Object { $_.origin -ne 'local' })) {
     $sSec = $SL[$e.section]; $tSec = $TL[$e.targetSection]
     $sIdx = -1
     for ($j = 0; $j -lt $sSec.units.Count; $j++) { if ($sSec.units[$j].text -eq $e.template) { $sIdx = $j; break } }
@@ -239,7 +287,7 @@ function Get-BodyOffers([string]$tmplBody, [string]$tgtBody) {
     [void]$offers.Add([ordered]@{ section = $e.section; kind = 'insert'; start = $pos; end = $pos
       lines = $raw; old = @(); order = $sIdx; list = $su.list })
   }
-  foreach ($r in $drift.renamed) {
+  foreach ($r in @($drift.renamed | Where-Object { $_.origin -ne 'local' })) {
     $h = $TL[$r.target].head
     [void]$offers.Add([ordered]@{ section = $r.template; kind = 'rename'; start = $h; end = $h + 1
       lines = @("## $($r.template)"); old = @($tLines[$h]); order = -1; list = $false })
@@ -250,7 +298,7 @@ function Get-BodyOffers([string]$tmplBody, [string]$tgtBody) {
   $mapT = @{}; foreach ($k in $sKeys) { if ($TL.Contains($k)) { $mapT[$k] = $k } }
   foreach ($r in $drift.renamed) { $mapT[$r.template] = $r.target }
   $lastT = ($TL.Values | ForEach-Object { $_.last } | Measure-Object -Maximum).Maximum
-  foreach ($h in $drift.headingsOnlyInTemplate) {
+  foreach ($h in @($drift.headingsOnlyInTemplate | Where-Object { $drift.localHeadings -notcontains $_ })) {
     $pos = $lastT + 1
     for ($j = [array]::IndexOf($sKeys, $h) + 1; $j -lt $sKeys.Count; $j++) {
       if ($mapT.ContainsKey($sKeys[$j])) { $pos = $TL[$mapT[$sKeys[$j]]].head; break } }

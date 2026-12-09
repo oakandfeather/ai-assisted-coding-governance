@@ -1,6 +1,6 @@
 # AGENTS.md
 
-**Version:** 1.43 · **Last reviewed:** 2026-12-09 · **Active client:** none (internal repository)
+**Version:** 1.44 · **Last reviewed:** 2026-12-09 · **Active client:** none (internal repository)
 
 Guidance for AI agents working in this repository — the source repo for the AI-assisted coding governance package. This repo applies its own rules to itself.
 
@@ -112,7 +112,7 @@ A deliberate reference chain; edits must preserve it. What each file is for, and
 - **`writing-rules.md` §6 is just the run-every-example rule.** Don't let it reabsorb audience and structure guidance, which is craft.
 - **`database-rules.md`** states only the schema-specific residue and defers to `core-rules.md`; query code stays in `coding-rules.md` §2 and query performance in `coding-rules.md` §5.
 - **Don't add a patterns file back** — `database-patterns.md` or any other. Craft that measurably changes behavior goes into its rules file as a rule, as never-swallow-errors and no-new-N+1 did into `coding-rules.md` §5; craft that doesn't is not shipped.
-- **The procedures contain no rule text.** Change the file set or placeholder list in `govern-init.md` and the template's install note together, and keep its step 7 snippet in sync with `README.md`'s Path C. **`govern-init.md`'s step numbering is load-bearing**: `build-empty.ps1` cites "step 4." **`govern-update.md` reads its anchors out of `scripts/build.ps1`** — never add a third copy of them. It merges only `AGENTS.md`'s mandatory-rules block (preserving the filled `Active client`) and `client-profiles.md`'s active-client paragraph, and **never touches `ai-governance/client-profiles/` or nested project files**; keep it that way. **Below the seam it compares, reports and offers, and writes only what the user accepts, section by section, defaulting to keep**: the body-drift report names each line of package wording the target lacks, and each offered edit needs that section's yes. **It never offers a removal** — a line found only in the target cannot be told from the project's own.
+- **The procedures contain no rule text.** Change the file set or placeholder list in `govern-init.md` and the template's install note together, and keep its step 7 snippet in sync with `README.md`'s Path C. **`govern-init.md`'s step numbering is load-bearing**: `build-empty.ps1` cites "step 4." **`govern-update.md` reads its anchors out of `scripts/build.ps1`** — never add a third copy of them. It merges only `AGENTS.md`'s mandatory-rules block (preserving the filled `Active client`) and `client-profiles.md`'s active-client paragraph, and **never touches `ai-governance/client-profiles/` or nested project files**; keep it that way. **Below the seam it compares, reports and offers, and writes only what the user accepts, section by section, defaulting to keep**: the body-drift report names each line of package wording the target lacks, and each offered edit needs that section's yes. **It never offers a removal** — a line found only in the target cannot be told from the project's own. **With a baseline it offers upstream changes only**, and reports local edits and upstream removals without offering them.
 - **Each rule is stated once in its owning file**; the template and other files carry pointers plus a short always-on core. Link instead of restating.
 
 ## The root entry files (this repo governs itself)
@@ -140,7 +140,7 @@ The package supports **coding CLIs**: Claude Code, OpenAI Codex, the GitHub Copi
 
 The installer and updater are **procedures** in `ai-docs/procedures/`, with **thin launchers** in `ai-docs/skills/` — the same one-body-thin-pointer shape as the entry files. Why, in [`docs/design/package-shape.md`](./docs/design/package-shape.md), *Procedures vs. launchers*.
 
-- **Keep the procedures tool-neutral**: no step may need a tool or a tool-specific feature, so any CLI can run them.
+- **Keep the procedures tool-neutral**: no step may need a tool or a tool-specific feature, so any CLI can run them. **Git is the one exception, and only where its absence degrades gracefully:** checking that the source clone is current, and the install baseline. Without git, `govern-init` writes no `package-baseline.md`, and `govern-update` compares without one.
 - **The launcher reads the procedure fresh from the source repo on every run** — never make it copy or cache the procedure.
 - **What must stay in the launcher, not only the procedure:** the source-resolution ladder and "do not reconstruct the rule files from memory." Everything else belongs in the procedure; keep the launchers at roughly their current length and parallel to each other.
 - **Neither procedures nor launchers are part of the installed package.** The build scripts do not copy them, and `govern-init` step 2 excludes them explicitly.
@@ -150,7 +150,7 @@ The installer and updater are **procedures** in `ai-docs/procedures/`, with **th
 **No client material ever enters this repository.** It is public and gets copied into other clients' repos. The sample profile under `ai-docs/client-profiles/` is fictional, and `human-docs/Example-Client-AI-Policy.md` is a shape template. Where client material lives instead — the engagement repo and an optional private overlay — is in [`docs/design/package-shape.md`](./docs/design/package-shape.md), *Client material*.
 
 - **The load-bearing invariant: the overlay is a source the installer reads *from*, never a location an installed repo points *at*.** Anything the engagement repo references must resolve for someone holding only that repo. So the client's policy is copied in rather than linked, and `govern-update` must *report* a target with profiles but no `client-policies/` rather than create one.
-- **`client-policies/` is authored by `govern-init` step 6, not copied from source** — don't add it to the step 2 copy table; the copied-from-source count stays at six `ai-governance/` items.
+- **`client-policies/` is authored by `govern-init` step 6, not copied from source** — don't add it to the step 2 copy table; the copied-from-source count stays at six `ai-governance/` items. **`package-baseline.md` is the same:** `govern-init` step 2 authors it, and it records only the source commit, never rule text.
 - **The overlay holds `clients/<client>/profile.md` and `policy.md`, never a rule file.** A missing overlay is not a stop.
 
 ## The precedence rule (the single most important invariant)

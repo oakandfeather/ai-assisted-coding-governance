@@ -129,8 +129,8 @@ if (-not (Test-Path -LiteralPath $driftPath)) {
   } else {
     # Accepted run (-AcceptBody): the body is exactly the accepted offers
     # applied to the old body, and those sections have nothing left to offer.
-    $exp = Invoke-BodyOffers $dr.bodyBefore @(Get-BodyOffers $dr.templateBody $dr.bodyBefore) ([string[]]$accepted)
-    $left = @(Get-BodyOffers $dr.templateBody $bodyNow | Where-Object { $accepted -contains '*' -or $accepted -contains $_.section })
+    $exp = Invoke-BodyOffers $dr.bodyBefore @(Get-BodyOffers $dr.templateBody $dr.bodyBefore $dr.baseBody) ([string[]]$accepted)
+    $left = @(Get-BodyOffers $dr.templateBody $bodyNow $dr.baseBody | Where-Object { $accepted -contains '*' -or $accepted -contains $_.section })
     Assert 'A3.15a' (($bodyNow -ceq $exp) -and ($left.Count -eq 0)) `
                                   "accepted sections ($($accepted -join ', ')): only the offered edits written, none left over"
   }
@@ -216,5 +216,31 @@ Assert 'A3.15o' ((@($uAll | Where-Object { $_ -match 'Regulatory regimes' }).Cou
 # The carry: a reworded line's answer moves into the template's placeholder.
 $cr = Get-CarriedLines @('- **Do not touch:** *(generated files)* Never edit by hand.') '- **Do not touch:** `dist/`'
 Assert 'A3.15p' ($cr[0] -ceq '- **Do not touch:** `dist/` Never edit by hand.') "reworded line carries the target's answer into the placeholder"
+
+"=== A3.16 (fixture) - with a baseline, only upstream changes are offered ==="
+# base.txt is the template the fixture target was installed from: template.txt
+# without the 'Each command' paragraph, with older 'Keeping' wording, plus a
+# 'Feature flags' line and a 'Deployment' section the template later dropped.
+# Everything else the target differs on, the project did.
+$fxB = Read-Doc "$fx\base.txt"
+$bd = Get-BodyDrift $fxS $fxT $fxB
+$up = @($bd.lines | Where-Object { $_.origin -eq 'upstream' } | ForEach-Object { $_.section } | Sort-Object)
+$lo = @($bd.lines | Where-Object { $_.origin -eq 'local' }    | ForEach-Object { $_.section } | Sort-Object)
+Assert 'A3.16a' ($bd.hasBaseline -and (@($fd.lines | Where-Object { $_.origin -ne 'unknown' }).Count -eq 0)) `
+                                  "origin is 'unknown' on every finding without a base, and set with one"
+Assert 'A3.16b' ((($up -join '|') -eq 'Common commands|Keeping this file accurate') -and
+                 (($lo -join '|') -eq 'Architecture & conventions|For the humans on this project|Security & CI expectations')) `
+                                  "findings sorted: 2 upstream ($($up -join ', ')), 3 local ($($lo -join ', '))"
+Assert 'A3.16c' (((@($bd.localHeadings) -join '|') -eq 'Compliance') -and ((@($bd.retiredHeadings) -join '|') -eq 'Deployment') -and
+                 (@($bd.renamed)[0].origin -eq 'local')) `
+                                  "'Compliance' removed and 'Keeping' renamed locally; 'Deployment' retired upstream"
+$dup = @($bd.droppedUpstream)
+Assert 'A3.16d' (($dup.Count -eq 1) -and ($dup[0].section -eq 'Architecture & conventions') -and ($dup[0].target -match 'Feature flags')) `
+                                  "the one line dropped upstream that the target still carries is listed ($($dup.Count))"
+$bo = @(Get-BodyOffers $fxS $fxT $fxB)
+$bk = ($bo | ForEach-Object { "$($_.kind):$($_.section)" } | Sort-Object) -join ', '
+Assert 'A3.16e' (($bk -eq 'insert:Common commands, insert:Keeping this file accurate') -and
+                 ((Invoke-BodyOffers $fxT $bo @()) -ceq $fxT)) `
+                                  "only the upstream findings are offered, still no removal, still default keep ($bk)"
 
 Exit-Harness

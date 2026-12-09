@@ -2,7 +2,7 @@
 
 *The scripted half of [`../Governance-Test-Plan.md`](../Governance-Test-Plan.md). Layer A is mechanical and belongs in the verification contract, so it has to be fast enough that people actually run it.*
 
-**Version:** 1.7 · **Last reviewed:** 2026-12-09 · **Review cycle:** Alongside any substantive change to `ai-docs/`.
+**Version:** 1.8 · **Last reviewed:** 2026-12-09 · **Review cycle:** Alongside any substantive change to `ai-docs/`.
 
 ---
 
@@ -54,6 +54,10 @@ Then rebuild the oracles and run:
 **The accepted half of A3.15 is a second cycle.** Reset the arm, then run `.\govern-update-run.ps1 -Apply -AcceptBody '*'` and `.\assert-a3.ps1` again. `-AcceptBody` stands in for the user's per-section yes to step 5's offered body edits; it takes section names, or `'*'` for all. A3.15a then asserts that the body is exactly the accepted offers applied, with nothing left to offer, rather than that it is unchanged.
 
 `assert-a3.ps1`'s **A3.15f–p** need no aging and no arm: they grade the body-drift matcher in `body-drift.ps1` against the frozen pair in `fixtures/body-drift/`. `template.txt` is a copy of the template body as of 2026-12-09, and `target.txt` is that body filled for ESU and then edited the way a project would. **Leave the pair frozen when the template moves** — its findings are fixed so they can be asserted exactly. Change it only to add a case, and update A3.15f–p in the same change. The files are `.txt` so that `check-links.ps1` does not resolve the links they quote.
+
+**A3.16 adds a third frozen file, `base.txt`: the template the fixture target was installed from.** It differs from `template.txt` in four places: it lacks the *Each command* paragraph, it has older *Keeping* wording, and it carries a *Feature flags* line and a *Deployment* section that the template later dropped. A3.16 grades `Get-BodyDrift` and `Get-BodyOffers` with it as the base. Freeze it under the same rule as the pair.
+
+**The runner reads the arm's `ai-governance/package-baseline.md`** and takes the base templates from the named commit with `git show`. The update arm predates the baseline and has none, so A3 runs without one, and the runner declines the offer to write one. To try the baseline path by hand, write a `package-baseline.md` into the arm that names a commit from before the arm's body went stale, run the plan, then reset the arm.
 
 Afterwards, reset the arms and discard the scratch branch:
 

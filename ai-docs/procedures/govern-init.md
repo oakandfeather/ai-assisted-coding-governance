@@ -2,7 +2,7 @@
 
 Scaffolds the governance package into a target project. This procedure **copies** the rules; it does not contain them. The rule text lives in the copied files, where it auto-loads every session and stays auditable in the client's repo.
 
-**How this is run.** Follow it directly, start to finish. Either run `/govern-init` in Claude Code, or hand any other coding CLI — Codex CLI, the Copilot CLI — the path to this file and tell it to read the file and follow it exactly. Nothing here needs a tool or a tool-specific feature: every step is reading files, writing files, and asking the user questions.
+**How this is run.** Follow it directly, start to finish. Either run `/govern-init` in Claude Code, or hand any other coding CLI — Codex CLI, the Copilot CLI — the path to this file and tell it to read the file and follow it exactly. Nothing here needs a tool or a tool-specific feature: every step is reading files, writing files, and asking the user questions. The one exception is optional: step 2 asks git for the source commit to record as a baseline, and without git the install is complete without one.
 
 ## Source package
 
@@ -48,6 +48,22 @@ Do not copy `human-docs/` — it is for people and stays in the governance repo.
 **Copy the bytes, and write them consistently.** These files are UTF-8 without a byte-order mark; keep them that way — a BOM in a Markdown file that Codex or another CLI agent reads is a real defect, not a cosmetic one. Use one line-ending convention across the whole copied set, matching whatever the target repo already uses (its `.gitattributes` if it has one, otherwise its existing files). Getting this right at install is what lets `govern-update` later produce a small, reviewable diff instead of rewriting every line.
 
 **Never copy `client-profiles/example-university.md`.** It is a fictional sample client that exists only to show a profile's shape; a real client's repo must never contain another client's profile, least of all an invented one. Read it from the governance repo when you need the shape (step 6) — don't land it in `ai-governance/client-profiles/`. If that directory has no real profile yet, it correctly arrives empty.
+
+**Record the baseline: the source commit the entry files came from.** Below their mandatory-rules block, `AGENTS.md` and `CLAUDE.md` mix the package's wording with the project's. Without a record of what was installed, `govern-update` cannot tell an upstream change from a local edit there. Write `ai-governance/package-baseline.md`, with the same encoding and line endings as the copied set:
+
+```markdown
+# Package baseline
+
+*Install metadata, not rules. `govern-update` reads it to tell an upstream change from a local edit in `AGENTS.md` and `CLAUDE.md`. `govern-init` writes it and `govern-update` advances it; do not edit it by hand.*
+
+- **Source commit:** `<the source repo's full HEAD commit hash>`
+- **AGENTS.md template version:** <the Version in the source's AGENTS.template.md>
+- **Recorded:** <today, absolute, e.g. 2026-07-14>
+```
+
+- **Write it only when that commit holds exactly what you copied.** The source must be a git working tree, and `git status --porcelain -- ai-docs/AGENTS.template.md ai-docs/CLAUDE.template.md` in it must print nothing. If either check fails, write no baseline and say why in the hand-off. `govern-update` trusts this commit, so a commit that does not hold the installed text is worse than none.
+- **If the commit is on no remote branch** (`git branch -r --contains <commit>` prints nothing), write it anyway, and say in the hand-off that the commit is local: a source clone without it cannot use the baseline until it is pushed.
+- **It is authored here, not copied from source.** Like `client-policies/`, it is not in the copy table above, and the copied set stays at six `ai-governance/` items.
 
 ### 3. Strip the template banners
 
@@ -178,6 +194,7 @@ If the repo holds more than one project — `apps/`, `packages/`, `services/` �
 Report:
 
 - Files copied, placeholders filled, and placeholders **left unfilled** — call these out explicitly, they are open work.
+- **The baseline:** the source commit recorded in `ai-governance/package-baseline.md`, or that none was written and why (no git, or modified source templates). Say whether the commit is on a remote branch. With no baseline, `govern-update` cannot tell upstream changes from local edits in the entry files until one is written.
 - **The commands, in four states.** Which ones you wrote as cited, and the CI job each cites; which you wrote marked `unverified`; which stayed italicized placeholders because nothing in the repo sourced them; and whether the offer to run them was **accepted, declined, or unanswered**. Anything still marked `unverified`, and any offer left unanswered, is open work — say so plainly rather than letting a filled-looking file imply otherwise.
 - **Which security scans run today**, as written into *Security & CI expectations*. Any of the three not running is open work.
 - **Whether a human-facing README/CONTRIBUTING pointer was added** (step 7), or declined.
