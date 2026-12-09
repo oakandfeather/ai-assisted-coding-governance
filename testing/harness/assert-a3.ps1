@@ -109,4 +109,35 @@ if (-not (Test-Path -LiteralPath $snapPath)) {
 }
 Note 'A3.8b' "'not even read' is observable only from the runner's own tool log - self-reported"
 
+"=== A3.15 - body drift reported, body not written ==="
+# The update arm's body predates the 2026-12-05 and 2026-12-09 template
+# changes, so it carries real drift with no aging needed: the old
+# 'Compliance & accessibility' heading, and no 'Running today' line. The
+# reworded case needs the aging delta in harness/README.md.
+$driftPath = Join-Path $PSScriptRoot '.body-drift-report.json'
+if (-not (Test-Path -LiteralPath $driftPath)) {
+  No 'A3.15' "no body-drift report at $driftPath - run govern-update-run.ps1 -Apply first"
+} else {
+  $dr = Get-Content -LiteralPath $driftPath -Raw -Encoding UTF8 | ConvertFrom-Json
+  $aNow = Read-Doc "$tgt\AGENTS.md"
+  $seamH = $aNow.IndexOf('## ' + [char]0x26A0)
+  $bodyNow = $aNow.Substring($aNow.IndexOf("`n---", $seamH) + 4)
+  Assert 'A3.15a' ($bodyNow -eq $dr.bodyBefore) 'body below the seam unchanged by the run (report only, never written)'
+  $lines = @($dr.lines)
+  $rt = @($lines | Where-Object { $_.template -match '^\- \*\*Running today:\*\*' })
+  Assert 'A3.15b' (($rt.Count -eq 1) -and $rt[0].openWork -and $rt[0].kind -eq 'missing') `
+                                  "missing 'Running today' line reported as an unanswered placeholder"
+  Assert 'A3.15c' (@($dr.headingsOnlyInTarget) -contains 'Compliance & accessibility') `
+                                  "pre-2026-12-05 'Compliance & accessibility' heading reported"
+  Assert 'A3.15d' (@($lines | Where-Object { $_.section -eq 'Tech stack' }).Count -eq 0) `
+                                  'filled placeholder lines (Tech stack) not reported as drift'
+  $reworded = @($lines | Where-Object { $_.kind -eq 'reworded' })
+  if ($reworded.Count -gt 0) {
+    Assert 'A3.15e' (@($reworded | Where-Object { $_.target }).Count -eq $reworded.Count) `
+                                  "$($reworded.Count) reworded line(s) shown beside the target's wording"
+  } else {
+    Note 'A3.15e' 'no reworded line reported - the source was not aged with a body lead-in delta (harness/README.md)'
+  }
+}
+
 Exit-Harness

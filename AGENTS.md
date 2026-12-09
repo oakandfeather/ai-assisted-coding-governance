@@ -1,6 +1,6 @@
 # AGENTS.md
 
-**Version:** 1.41 · **Last reviewed:** 2026-11-21 · **Active client:** none (internal repository)
+**Version:** 1.42 · **Last reviewed:** 2026-12-09 · **Active client:** none (internal repository)
 
 Guidance for AI agents working in this repository — the source repo for the AI-assisted coding governance package. This repo applies its own rules to itself.
 
@@ -112,7 +112,7 @@ A deliberate reference chain; edits must preserve it. What each file is for, and
 - **`writing-rules.md` §6 is just the run-every-example rule.** Don't let it reabsorb audience and structure guidance, which is craft.
 - **`database-rules.md`** states only the schema-specific residue and defers to `core-rules.md`; query code stays in `coding-rules.md` §2 and query performance in `coding-rules.md` §5.
 - **Don't add a patterns file back** — `database-patterns.md` or any other. Craft that measurably changes behavior goes into its rules file as a rule, as never-swallow-errors and no-new-N+1 did into `coding-rules.md` §5; craft that doesn't is not shipped.
-- **The procedures contain no rule text.** Change the file set or placeholder list in `govern-init.md` and the template's install note together, and keep its step 7 snippet in sync with `README.md`'s Path C. **`govern-init.md`'s step numbering is load-bearing**: `build-empty.ps1` cites "step 4." **`govern-update.md` reads its anchors out of `scripts/build.ps1`** — never add a third copy of them. It merges only `AGENTS.md`'s mandatory-rules block (preserving the filled `Active client`) and `client-profiles.md`'s active-client paragraph, and **never touches `ai-governance/client-profiles/` or nested project files**; keep it that way.
+- **The procedures contain no rule text.** Change the file set or placeholder list in `govern-init.md` and the template's install note together, and keep its step 7 snippet in sync with `README.md`'s Path C. **`govern-init.md`'s step numbering is load-bearing**: `build-empty.ps1` cites "step 4." **`govern-update.md` reads its anchors out of `scripts/build.ps1`** — never add a third copy of them. It merges only `AGENTS.md`'s mandatory-rules block (preserving the filled `Active client`) and `client-profiles.md`'s active-client paragraph, and **never touches `ai-governance/client-profiles/` or nested project files**; keep it that way. **Below the seam it compares and reports, and never writes**: the body-drift report names each line of package wording the target lacks, without changing a line.
 - **Each rule is stated once in its owning file**; the template and other files carry pointers plus a short always-on core. Link instead of restating.
 
 ## The root entry files (this repo governs itself)

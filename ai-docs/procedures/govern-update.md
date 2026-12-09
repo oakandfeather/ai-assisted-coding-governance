@@ -39,7 +39,7 @@ Adopt `build.ps1`'s failure posture too — **if an anchor is not found in the f
 | --- | --- | --- |
 | **A — verbatim** | `ai-governance/core-rules.md`, `coding-rules.md`, `writing-rules.md`, `database-rules.md` | Replace wholesale from source. |
 | **B — banner-stripped** | `CLAUDE.md` | Re-derive from the template (slice the banner per step 2), then replace — but diff first, and gate it separately. See below. |
-| **C — merge** | `AGENTS.md` | Replace **only** the mandatory-rules block. See step 5. |
+| **C — merge** | `AGENTS.md` | Replace **only** the mandatory-rules block; compare the body below it and report, never write. See step 5. |
 | **D — merge** | `ai-governance/client-profiles.md` | Preserve the active-client paragraph. See step 6. |
 | **E — never touch** | `ai-governance/client-profiles/*.md`, `ai-governance/client-policies/*.md`, and any nested `AGENTS.md` / `CLAUDE.md` below the repo root | Leave alone entirely. Report as untouched. |
 
@@ -102,6 +102,16 @@ Then, because you materially edited a governed document: set `Last reviewed` in 
 
 A blanket "no placeholders may survive" check is wrong here, and gets this backwards: it would refuse to deliver current safety rules to precisely the repos that are least configured.
 
+**Then compare the body below the seam, and report what differs. Write nothing there.** The sections below the seam are the target's, but some of their lines are the package's own wording around the filled placeholders. When upstream changes that wording (a new prompt line, a reworded instruction, a renamed section), the block merge never carries it, so this comparison is the only way the repo finds out.
+
+- **Take both bodies.** The incoming body is the template after its seam, with the closing footnote sliced off per step 2. The target's body is everything after its own seam.
+- **Split both at their `## ` headings.** A heading on only one side is a finding. It may have been added, renamed or retired upstream, or added by the project, and you cannot tell which.
+- **Under each heading both sides share, check every template line for a match in the target's section.** Skip blank lines and everything inside fenced code blocks: projects rewrite their command blocks freely, so a comparison there is all noise. A `*(…)*` placeholder in a template line matches any text, so a filled line matches the template line it was filled from. Skip template lines that are nothing but placeholders and a list marker, since they match anything.
+- **A template line with no match is a finding.** If it opens with a bold lead-in (`**Running today:**`) and a target line in the same section opens with the same lead-in, show the two side by side: the wording differs. Otherwise show the template line alone. It may be new upstream, or the project may have removed or reworded it.
+- **Do not list target lines that match no template line.** Without a baseline they look the same as the project's own additions, and listing those buries the findings that matter.
+
+Report the findings in step 7. A missing template line that carries a placeholder and opens with a bold lead-in no target line in that section has is a prompt the project has never answered, so name it as open work. A placeholder line without a lead-in may be answered in older wording, so report it like any other finding.
+
 ### 6. Tier D — merge `ai-governance/client-profiles.md`
 
 Under `## Active client profiles` the paragraphs have different owners:
@@ -119,6 +129,7 @@ Report, per tier:
 
 - **Updated** — which files, with their `Version:` deltas.
 - **Merged** — for `AGENTS.md` and `client-profiles.md`: what was replaced, and explicitly **what was preserved** (the active-client value, the project sections, the client list, and any legacy header field the current template no longer defines). State that the placeholder check passed.
+- **Body drift** — for `AGENTS.md` below the seam, the step 5 findings, section by section: the template's current wording beside the target's, and any heading found on one side only. Say that nothing below the seam was changed, and that you cannot tell an upstream change from a local edit. Name each missing placeholder line as open work. If nothing differs, say the body matches the template.
 - **Untouched** — name `ai-governance/client-profiles/` and `ai-governance/client-policies/` and their files explicitly, and any nested `AGENTS.md` / `CLAUDE.md` files. Reviewers need to see that client content was not in scope. If the target has profiles but no `client-policies/`, report that as open work here too (see tier E).
 - **Still unconfigured** — if the target's `Active client` or its active-profiles paragraph was unfilled, say so plainly. The rules are now current, but the repo has no client profile, so `core-rules.md` §8's sensitive-by-default governs until someone authors one. This is open work, not a clean result.
 - **Added / removed upstream** — including anything you refused to delete and why.

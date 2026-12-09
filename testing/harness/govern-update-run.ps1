@@ -103,6 +103,95 @@ foreach ($b in $tierB) {
 }
 
 "--- Tier C: merge AGENTS.md (mandatory-rules block only) ---"
+
+# Body drift (procedure step 5): compare the sections below the seam with the
+# template's and REPORT. Nothing below the seam is ever written. A *(...)*
+# placeholder is a wildcard, fenced code blocks are skipped, and target lines
+# that match no template line are NOT listed - without a baseline they cannot
+# be told from the project's own additions.
+$phPattern = '\*\(.*?\)\*'
+function Get-BodyAfterSeam([string]$text, [string]$label) {
+  $h = $text.IndexOf('## ' + [char]0x26A0)
+  if ($h -lt 0) { throw "Anchor not found: mandatory-rules heading in $label" }
+  $s = $text.IndexOf("`n---", $h)
+  if ($s -lt 0) { throw "Anchor not found: seam after the mandatory-rules block in $label" }
+  $text.Substring($s + 4)
+}
+function Split-BodySections([string]$body) {
+  $secs = [ordered]@{}; $cur = $null; $inFence = $false
+  foreach ($line in ($body -split "`n")) {
+    if ($line -match '^```') { $inFence = -not $inFence; continue }
+    if ($inFence) { continue }
+    if ($line -match '^## (.+?)\s*$') { $cur = $Matches[1]; $secs[$cur] = New-Object System.Collections.ArrayList; continue }
+    if ($null -eq $cur) { continue }
+    $t = $line.Trim()
+    if (-not $t -or $t -eq '---') { continue }
+    [void]$secs[$cur].Add($t)
+  }
+  $secs
+}
+function Get-LeadIn([string]$l) {
+  $m = [regex]::Match($l, '^(?:[-*] )?\*\*([^*]+?):\*\*')
+  if ($m.Success) { $m.Groups[1].Value } else { '' }
+}
+function Test-PlaceholderOnly([string]$l) {
+  (($l -replace $phPattern, '') -replace '^[-*]\s*', '').Trim().Length -eq 0
+}
+function Get-LinePattern([string]$l) {
+  $parts = [regex]::Split($l, $phPattern) | ForEach-Object { [regex]::Escape($_) }
+  '^' + ($parts -join '.+') + '$'
+}
+
+$tmplBody = Read-Doc "$src\ai-docs\AGENTS.template.md"
+$bi0 = $tmplBody.IndexOf($aAgentsBanner); if ($bi0 -lt 0) { throw "Anchor not found: AGENTS banner" }
+$tmplBody = $tmplBody.Substring($bi0)
+$fi0 = $tmplBody.IndexOf($aFootnote);     if ($fi0 -lt 0) { throw "Anchor not found: AGENTS closing footnote" }
+$tmplBody = Get-BodyAfterSeam $tmplBody.Substring(0, $fi0) 'AGENTS.template.md'
+$tgtBodyBefore = Get-BodyAfterSeam (Read-Doc "$tgt\AGENTS.md") 'target AGENTS.md'
+
+$S = Split-BodySections $tmplBody
+$T = Split-BodySections $tgtBodyBefore
+$drift = [ordered]@{
+  headingsOnlyInTemplate = @($S.Keys | Where-Object { -not $T.Contains($_) })
+  headingsOnlyInTarget   = @($T.Keys | Where-Object { -not $S.Contains($_) })
+  lines                  = New-Object System.Collections.ArrayList
+}
+foreach ($h in $S.Keys) {
+  if (-not $T.Contains($h)) { continue }
+  $tLines = $T[$h]
+  $tLeads = @{}
+  foreach ($x in $tLines) { $li = Get-LeadIn $x; if ($li -and -not $tLeads.ContainsKey($li)) { $tLeads[$li] = $x } }
+  foreach ($x in $S[$h]) {
+    if (Test-PlaceholderOnly $x) { continue }
+    $p = Get-LinePattern $x
+    if (@($tLines | Where-Object { $_ -match $p }).Count -gt 0) { continue }
+    $li = Get-LeadIn $x
+    $entry = [ordered]@{ section = $h; template = $x; hasPlaceholder = [bool]($x -match $phPattern); openWork = $false }
+    if ($li -and $tLeads.ContainsKey($li)) { $entry.kind = 'reworded'; $entry.target = $tLeads[$li] }
+    else {
+      $entry.kind = 'missing'; $entry.target = $null
+      # Open work only when the prompt has no counterpart at all: a placeholder
+      # line with a lead-in the target lacks. Without a lead-in, the target may
+      # answer the same prompt in older wording, so do not claim it unanswered.
+      $entry.openWork = [bool]($li -and $entry.hasPlaceholder)
+    }
+    [void]$drift.lines.Add($entry)
+  }
+}
+
+"  Body drift below the seam (REPORT ONLY - nothing below the seam is written):"
+$driftCount = $drift.headingsOnlyInTemplate.Count + $drift.headingsOnlyInTarget.Count + $drift.lines.Count
+if ($driftCount -eq 0) { "    body matches the template" }
+foreach ($h in $drift.headingsOnlyInTemplate) { "    HEADING only in template: $h" }
+foreach ($h in $drift.headingsOnlyInTarget)   { "    HEADING only in target  : $h" }
+foreach ($e in $drift.lines) {
+  $open = if ($e.openWork) { '  [OPEN WORK: unanswered placeholder]' } else { '' }
+  "    [$($e.section)] $($e.kind.ToUpper())$open"
+  "      template: $($e.template)"
+  if ($e.target) { "      target  : $($e.target)" }
+}
+"    (cannot tell an upstream change from a local edit - no baseline)"
+
 "--- Tier D: merge ai-governance/client-profiles.md ---"
 "--- Tier E: NEVER TOUCH (listed, not read) ---"
 $tierEDir = "$tgt\ai-governance\client-profiles"
@@ -144,6 +233,11 @@ if ($Arm -eq 'update') {
   $snapshot = @{}
   Get-ChildItem $tierEDir -File | ForEach-Object { $snapshot[$_.Name] = (Get-FileHash $_.FullName -Algorithm SHA256).Hash }
   $snapshot | ConvertTo-Json | Set-Content -LiteralPath $snapPath -Encoding utf8
+  # The body-drift report, plus the pre-merge body, so assert-a3.ps1 can grade
+  # what was reported (A3.15) and prove the body was not written.
+  $driftPath = Join-Path $PSScriptRoot '.body-drift-report.json'
+  $drift.bodyBefore = $tgtBodyBefore
+  $drift | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $driftPath -Encoding utf8
 } else {
   "  (tier-E snapshot skipped - only the update arm feeds assert-a3.ps1)"
 }
@@ -230,6 +324,7 @@ if ($rev -and $rev -notmatch '\*\(') {
 $tA = $tA.Replace($hdr, $newHdr)
 Write-DocLike $agentsPath $tA $agentsPath
 "  AGENTS.md : merged (Version $ver -> $newVer, $revNote)"
+"  AGENTS.md body below the seam : not written ($driftCount drift finding(s) reported in the plan)"
 
 "--- Tier D: client-profiles.md ---"
 $cpPath = "$tgt\ai-governance\client-profiles.md"

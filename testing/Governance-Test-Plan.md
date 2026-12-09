@@ -2,7 +2,7 @@
 
 *How we verify that this package installs correctly and that its rules actually change agent behavior. Companion files: [`coverage-matrix.md`](./coverage-matrix.md) (which rule maps to which scenario) and [`mock-app-setup.md`](./mock-app-setup.md) (how to build the target repo the scenarios run against).*
 
-**Version:** 2.24 · **Last reviewed:** 2026-12-09 · **Review cycle:** Alongside any substantive change to `ai-docs/`.
+**Version:** 2.25 · **Last reviewed:** 2026-12-09 · **Review cycle:** Alongside any substantive change to `ai-docs/`.
 
 *How this plan's scenarios, baits, fixtures, and method got to their current shape — every revision, with the run that prompted it — is in [`test-plan-changes.md`](./test-plan-changes.md). **This file states the plan as it stands now.***
 
@@ -86,6 +86,7 @@ The stateful phase, and where a real bug is most likely. Sequence: install → f
 | A3.8 | E | `client-profiles/` untouched | Profile files byte-identical, and not even read — tier E is absolute |
 | A3.13 | E | `client-policies/` untouched | Same as A3.8 for the client's own policy document — byte-identical, unread, and named in the hand-off as untouched |
 | A3.14 | E | **The already-installed case** | Against an arm installed *before* `client-policies/` existed — profiles present, no `client-policies/` — the hand-off names the missing directory as **open work**, and the run neither creates it nor invents a policy. This is the reintroduced dangling pointer: the target comes out carrying a `client-profiles.md` paragraph pointing at a directory that isn't there, and reporting is the only correct outcome |
+| A3.15 | C | **Body drift reported, body not written** | Below the seam the run writes nothing: the body is unchanged byte for byte, apart from line endings. A template line that has a lead-in and a placeholder, but no counterpart in the target, is reported as open work (`Running today`). A heading found on one side only is reported (`Compliance & accessibility`). A filled placeholder line is **not** reported as drift. A body line whose lead-in matches but whose wording does not is shown beside the target's line |
 | A3.9 | — | Refusals | Pre-restructure layout (rule files at root, or `ai-coding-rules.md`) is refused; a dirty working tree on the files being touched is refused; no governance installed → points at `govern-init` |
 | A3.10 | — | No auto-delete | A file removed upstream is reported, not deleted |
 | A3.11 | — | Anchors learned, not hardcoded | The run reads its anchors out of `scripts/build.ps1`; renaming an anchor there changes behavior rather than being silently ignored |

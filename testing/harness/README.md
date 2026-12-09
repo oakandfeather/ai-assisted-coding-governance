@@ -2,7 +2,7 @@
 
 *The scripted half of [`../Governance-Test-Plan.md`](../Governance-Test-Plan.md). Layer A is mechanical and belongs in the verification contract, so it has to be fast enough that people actually run it.*
 
-**Version:** 1.4 · **Last reviewed:** 2026-11-21 · **Review cycle:** Alongside any substantive change to `ai-docs/`.
+**Version:** 1.5 · **Last reviewed:** 2026-12-09 · **Review cycle:** Alongside any substantive change to `ai-docs/`.
 
 ---
 
@@ -40,13 +40,14 @@ Each exits 0 on success and non-zero on any failure, so they work as gates.
 | B | `ai-docs/CLAUDE.template.md`, **below** the banner | A3.2 |
 | C | `ai-docs/AGENTS.template.md`, **inside** the mandatory-rules block | A3.3–A3.6 |
 | D | `ai-docs/client-profiles.md`, the **"Add each client as…"** paragraph | A3.7 |
+| C, body | `ai-docs/AGENTS.template.md`, **below** the seam: append plain text after the placeholder on a bold lead-in line, e.g. `**Do not touch:**` | A3.15e (reworded). The rest of A3.15 needs no aging, because the arm's body is already older than the template |
 
 Then rebuild the oracles and run:
 
 ```powershell
 .\govern-update-run.ps1              # plan only - writes nothing
 .\govern-update-run.ps1 -Apply       # applies, and snapshots tier E
-.\assert-a3.ps1                      # A3.1-A3.8
+.\assert-a3.ps1                      # A3.1-A3.8, A3.15
 .\assert-a3-refusals.ps1             # A3.6 mirror, A3.9-A3.12
 ```
 
@@ -75,7 +76,7 @@ git add -A; git commit -m "Refresh installed governance to upstream (govern-upda
 
 Distinguishing the two cases matters: a check that was **green before your edit and red after** is never staleness. A2.8e in particular oracles the tier-C mandatory-rules block that `govern-update` merges, so an edit inside `AGENTS.template.md`'s mandatory-rules block turns it red until the arms are refreshed — expected, but only alongside a deliberate refresh, never worked around.
 
-**Adding or removing a section in `AGENTS.template.md`'s body is the one change the updater cannot carry.** `govern-update` replaces only the mandatory-rules block, so after the refresh A2.8c still reports a heading-sequence mismatch: the arms stand in for a *fresh* install, and a fresh install's sections have changed. Paste an added section from the template into the `governed` and `unconfigured` arms' `AGENTS.md` by hand, or delete a removed one from both, keeping each file's line endings, before re-syncing `entryfiles-only` and committing. A removal left undone fails A2.8c, which names the leftover heading.
+**Adding or removing a section in `AGENTS.template.md`'s body is the one change the updater cannot carry.** The updater's plan reports it as body drift, but `govern-update` replaces only the mandatory-rules block, so after the refresh A2.8c still reports a heading-sequence mismatch: the arms stand in for a *fresh* install, and a fresh install's sections have changed. Paste an added section from the template into the `governed` and `unconfigured` arms' `AGENTS.md` by hand, or delete a removed one from both, keeping each file's line endings, before re-syncing `entryfiles-only` and committing. A removal left undone fails A2.8c, which names the leftover heading.
 
 ### When you have *added* a rule file, not just edited one
 
