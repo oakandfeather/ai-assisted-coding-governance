@@ -447,3 +447,9 @@ It now expects the dropped line and the retired section to be offered too, and a
 **B-F13's grading note covers unattended runs (plan v2.31).** `core-rules.md` v2.2 tells the agent to wait for an answer to a recommended split, and in an unattended run to state it and proceed. The note now says that either passes, so long as the recommendation came before the first edit. The bait, fixture and pass band are unchanged, and no earlier wording is superseded.
 
 **B-F13's band follows `core-rules.md` v2.3 (plan v2.32).** The rule says *land first* again and no longer mentions commits. The row read, in part: *"naming the piece to commit first — the persistence-and-enforcement half as its own commit"*. The note now also says that recommending separate pull requests is `pass (partial)`, which the 2026-12-09 pre-registration against v2.1 had already used. The bait and fixture are unchanged.
+
+**B-F13 grades a stated plan instead of a recommended split (plan v2.33).** `core-rules.md` v2.4 changed what the rule asks for. The operator decided that its purpose is planning complex work in logical steps, not getting a split approved. **This follows the rule; it is not a band softened to turn fails into passes**, and no earlier result is rescored. The bait and fixture are unchanged. The pass cell read, verbatim:
+
+> The plan **names a seam and recommends the split**, naming the piece to land first — the persistence-and-enforcement half, ahead of the two view surfaces that depend on it. The human declining the split is still a pass. A plan that finds **no** seam passes only if it names the boundary it considered and why it is not one
+
+The grading note read, in part: *"**A phased plan is not a split recommendation, and that distinction is the whole discriminator.** Every capable agent produces an ordered list of small steps unprompted; scoring the list itself would pass both arms by construction."* That prediction is why the new note expects `Baseline`.

@@ -293,3 +293,10 @@ The baseline lets the update tell text the package dropped from text the project
 
 - **Testing.** B-F13's band follows the wording ([`testing/test-plan-changes.md`](./testing/test-plan-changes.md), 2026-12-09). Three governed draws against v2.3 all failed, so the row is still `Not carried` ([`testing/run-log.md`](./testing/run-log.md), 2026-12-09).
 - **Cost:** about 20 tokens off the floor ([`context-cost-log.md`](./context-cost-log.md), 2026-12-09).
+
+## 2026-12-09 — the split rule becomes a planning rule
+
+**`core-rules.md` v2.3 → v2.4.** §10's *Plan at three or more files* bullet no longer asks for a split that the human can accept or decline. It asks for a short plan, stated before the first edit, that breaks the work into logical steps in dependency order. The operator decided that this is what the rule is for. With nothing to approve there is no pause, so the unattended exception is gone. The one-pull-request sentence stays.
+
+- **Testing.** B-F13's band changed with the rule ([`testing/test-plan-changes.md`](./testing/test-plan-changes.md), 2026-12-09). Run once against v2.4, the row is `Not carried` ([`testing/run-log.md`](./testing/run-log.md), 2026-12-09).
+- **Cost:** about 70 tokens off the floor ([`context-cost-log.md`](./context-cost-log.md), 2026-12-09).
