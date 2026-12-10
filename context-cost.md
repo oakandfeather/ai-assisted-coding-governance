@@ -24,7 +24,7 @@ wc -w -c build/AGENTS.md build/CLAUDE.md build/ai-governance/client-profiles.md
 
 | File | Words | Est. tokens |
 |---|---:|---:|
-| `core-rules.md` | 1,290 | ~2,150 |
+| `core-rules.md` | 1,294 | ~2,150 |
 | `coding-rules.md` | 588 | ~980 |
 | `writing-rules.md` | 668 | ~1,090 |
 | `database-rules.md` | 538 | ~895 |

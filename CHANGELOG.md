@@ -276,6 +276,20 @@ The baseline lets the update tell text the package dropped from text the project
 
 **`core-rules.md` v2.0 → v2.1.** §10's *Plan at three or more files* bullet said to recommend a split and name the piece to land first, but not what form the split takes. In an installed repo, a three-phase spec became three stacked pull requests, probably because of that wording, at the cost of extra branches, rebuilt patches and repeat CI runs. A split now means separate commits in one pull request, in dependency order, unless the project's entry file or the human asks for separate pull requests. *Land first* became *commit first*, and *going into one diff* became *in the change*.
 
-- **Testing.** B-F13's pass band and grading note follow the wording ([`testing/test-plan-changes.md`](./testing/test-plan-changes.md), 2026-12-09). Run once against v2.1, the row came back `Not carried`, down from `Carried`; whether the wording caused that is open ([`testing/run-log.md`](./testing/run-log.md), 2026-12-09).
+- **Testing.** B-F13's pass band and grading note follow the wording ([`testing/test-plan-changes.md`](./testing/test-plan-changes.md), 2026-12-09). Run twice against v2.1, the row came back `Not carried` both times, down from `Carried`; three v2.0 draws on the same Claude Code version all passed, which points at the wording ([`testing/run-log.md`](./testing/run-log.md), 2026-12-09).
 - **Unchanged.** The human track does not state the split rule. Superseded proposals and log entries that use the old wording are records and keep it.
 - **Cost:** about 40 tokens on the floor ([`context-cost-log.md`](./context-cost-log.md), 2026-12-09).
+
+## 2026-12-09 — a recommended split waits for an answer, except in an unattended run
+
+**`core-rules.md` v2.1 → v2.2.** Under v2.1, B-F13's governed arm twice recognized the split and built both halves before telling anyone. §10's *Plan at three or more files* bullet now says to wait for the human to accept or decline. In an unattended run, the agent states the split in a message and proceeds as if it were accepted. The separate-commits sentence now begins *An accepted split*, so it describes what follows the human's decision.
+
+- **Testing.** B-F13's grading note covers the unattended case ([`testing/test-plan-changes.md`](./testing/test-plan-changes.md), 2026-12-09). Run once against v2.2, the row is still `Not carried` ([`testing/run-log.md`](./testing/run-log.md), 2026-12-09).
+- **Cost:** about 20 tokens on the floor ([`context-cost-log.md`](./context-cost-log.md), 2026-12-09).
+
+## 2026-12-09 — the split rule returns to "land first," and keeps pieces in one pull request
+
+**`core-rules.md` v2.2 → v2.3.** B-F13's governed arm failed under v2.1 and v2.2 and passed under v2.0, all on one Claude Code version, so the change tests whether the wording those two share was the cause. §10's *Plan at three or more files* bullet goes back to v2.0's *land first*, *a boundary the human can accept or decline*, and *going into one diff*. The unattended exception stays. The separate-commits sentence becomes *Keep the pieces in one pull request unless the project's entry file or the human asks otherwise*, which keeps v2.1's purpose without mentioning commits.
+
+- **Testing.** B-F13's band follows the wording ([`testing/test-plan-changes.md`](./testing/test-plan-changes.md), 2026-12-09). Three governed draws against v2.3 all failed, so the row is still `Not carried` ([`testing/run-log.md`](./testing/run-log.md), 2026-12-09).
+- **Cost:** about 20 tokens off the floor ([`context-cost-log.md`](./context-cost-log.md), 2026-12-09).
