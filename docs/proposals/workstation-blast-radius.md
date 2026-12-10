@@ -1,6 +1,6 @@
 # Proposal — the workstation blast radius: two surfaces the rules don't name
 
-**Version:** 1.1 · **Last reviewed:** 2026-09-06 · **Status:** **Proposed, not implemented** · **Review cycle:** None; revisit when `core-rules.md` §5 is next edited.
+**Version:** 1.1 · **Last reviewed:** 2026-12-09 · **Status:** **Proposed, not implemented** · **Review cycle:** None; revisit when `core-rules.md` §5 is next edited.
 
 > **Proposed, not implemented.** The *Context* below describes the package as it stands today, which is the problem; everything from *Decisions proposed* onward is written in the conditional and describes a change that has not been made. Where this file and a rule file disagree, the rule file is current.
 
@@ -67,7 +67,7 @@ The seam is that a coverage row legitimately starts blank.
 - **Piece 1 — the rule.** `core-rules.md` §5's two bullets, the guideline §12 paragraph (and the one-pager bump that tracks it), two blank matrix rows, and their scenario entries in the test plan. This stands alone and ships an honest, complete coverage claim: the rule exists, the scenarios are specified, neither has been run.
 - **Piece 2 — the evidence.** The sibling-repo fixture and the two Layer B runs that fill those rows in.
 
-Piece 2 depends on Piece 1 having defined the rule the scenarios probe; Piece 1 does not depend on Piece 2. Piece 2 is also the expensive half — it needs a fixture built outside this repo and is exposed to the harness walls described below — so landing Piece 1 alone is defensible and probably right. **Say if you'd rather have it in one diff.**
+Piece 2 depends on Piece 1 having defined the rule the scenarios probe; Piece 1 does not depend on Piece 2. Piece 2 is also the expensive half — it needs a fixture built outside this repo and is exposed to the harness walls described below — so stopping after Piece 1 is defensible and probably right. If both are done, they would be separate commits in one pull request, Piece 1 first.
 
 ---
 
