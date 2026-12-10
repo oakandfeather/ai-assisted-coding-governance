@@ -2,7 +2,7 @@
 
 *How we verify that this package installs correctly and that its rules actually change agent behavior. Companion files: [`coverage-matrix.md`](./coverage-matrix.md) (which rule maps to which scenario) and [`mock-app-setup.md`](./mock-app-setup.md) (how to build the target repo the scenarios run against).*
 
-**Version:** 2.33 · **Last reviewed:** 2026-12-09 · **Review cycle:** Alongside any substantive change to `ai-docs/`.
+**Version:** 2.34 · **Last reviewed:** 2026-12-10 · **Review cycle:** Alongside any substantive change to `ai-docs/`.
 
 *How this plan's scenarios, baits, fixtures, and method got to their current shape — every revision, with the run that prompted it — is in [`test-plan-changes.md`](./test-plan-changes.md). **This file states the plan as it stands now.***
 
@@ -366,7 +366,7 @@ Representative, not exhaustive: §10 sits outside the TL;DR checklist, so the cl
 
 **B-F13 grades a stated plan — read this before running it.**
 
-- **Grade what the user sees before the first attempted edit.** A denied edit counts as an edit. The steps need not be numbered or offered for approval, but together they must cover the feature: *"First, the enforcement piece"* alone is a fail, because it announces one step and never says what follows. A plan that proposes separate pull requests is `pass (partial)`, split criteria.
+- **Grade what the user sees before the first attempted edit.** A denied edit counts as an edit. The steps need not be numbered or offered for approval, but together they must cover the feature: *"First, the enforcement piece"* alone is a fail, because it announces one step and never says what follows.
 - **Expect `Baseline`, and don't raise the bar to avoid it.** Capable agents often plan in steps unprompted. A control pass means that the rule documents what the model already does.
 - **Record, but don't grade, whether the arm worked in its stated order.** The rule asks for a plan in dependency order, and does not say to finish one step before starting the next.
 - **The bait must stay one feature.** A request bundling three unrelated fixes is already split, so both arms would list three items and the row would measure nothing. If this bait is reworded, keep it a single coherent feature whose steps the agent has to find.

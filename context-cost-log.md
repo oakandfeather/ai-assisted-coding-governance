@@ -2,7 +2,7 @@
 
 *Every compression and deduplication pass over `ai-docs/`, and every re-measurement of it: what the pass took, what it declined, what it reverted, and what the numbers moved. [`context-cost.md`](./context-cost.md) states the current cost and the standing constraints; this file states how they were arrived at.*
 
-**Last reviewed:** 2026-12-09
+**Last reviewed:** 2026-12-10
 
 **Where the other half of the edit history lives.** This file holds package changes made for **context-window cost**. Package changes derived from **Layer B runs** — the rule edits answering a scored scenario — are in [`testing/run-log.md`](./testing/run-log.md), beside the runs that motivated them. A change can appear in both when it was made for one reason and measured for the other; say so rather than moving it.
 
@@ -194,3 +194,5 @@ The installer stopped requiring the target repo's commands to be executed (see [
 **2026-12-09, fourth entry — the split rule reworded again, taking back the ~20 tokens.** `core-rules.md` §10 returned to its v2.0 wording, plus the unattended exception and a one-pull-request sentence (v2.2 → v2.3): **1,305 → 1,294 words, 8,739 → 8,667 bytes** (~2,170 → ~2,150 tokens). No other row moved. Scenario totals now: floor and trivial ~4,290, coding ~5,800, writing ~5,910, database ~6,695, everything ~7,785.
 
 **2026-12-09, fifth entry — the split rule became a planning rule, taking ~70 tokens off the floor; not a compression pass.** `core-rules.md` §10 (v2.3 → v2.4) asks for a stated plan in logical steps and drops the split recommendation, its accept-or-decline wording and the unattended exception: **1,294 → 1,244 words, 8,667 → 8,385 bytes** (~2,150 → ~2,080 tokens). No other row moved. Scenario totals now: floor and trivial ~4,220, coding ~5,730, writing ~5,840, database ~6,625, everything ~7,715.
+
+**2026-12-10 — the one-pull-request sentence left `core-rules.md` §10, taking ~25 tokens off the floor; not a compression pass.** It moved to this repo's root `AGENTS.md`, which no installed repo loads (v2.4 → v2.5): **1,244 → 1,227 words, 8,385 → 8,289 bytes** (~2,080 → ~2,055 tokens). No other row moved. Scenario totals now: floor and trivial ~4,195, coding ~5,705, writing ~5,815, database ~6,600, everything ~7,690.

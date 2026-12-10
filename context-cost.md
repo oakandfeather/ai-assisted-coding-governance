@@ -1,6 +1,6 @@
 # Context cost of the governance package
 
-**Last reviewed:** 2026-12-09
+**Last reviewed:** 2026-12-10
 
 Tracks how much of an agent's context window the `ai-docs/` package uses when it loads per the entry file's trigger list: the imported floor, plus each task module when its trigger fires. Re-run the measurement below and update this table when `ai-docs/` files change size materially. It's a cost metric, not a governed rule file, so it doesn't need a version bump on every edit.
 
@@ -24,7 +24,7 @@ wc -w -c build/AGENTS.md build/CLAUDE.md build/ai-governance/client-profiles.md
 
 | File | Words | Est. tokens |
 |---|---:|---:|
-| `core-rules.md` | 1,244 | ~2,080 |
+| `core-rules.md` | 1,227 | ~2,055 |
 | `coding-rules.md` | 588 | ~980 |
 | `writing-rules.md` | 668 | ~1,090 |
 | `database-rules.md` | 538 | ~895 |
@@ -74,12 +74,12 @@ These bind the next pass over `ai-docs/`. Each was arrived at by a pass that too
 
 | Scenario | On top of the floor | Est. tokens |
 |---|---|---:|
-| **Floor — every session** | entry files (`AGENTS.md` + `CLAUDE.md`) + `core-rules.md` + `client-profiles.md` index, imported | **~4,220** |
-| Trivial edit | *nothing* | ~4,220 |
-| Non-trivial coding task | + `coding-rules.md` + the client profile body | ~5,730 |
-| Non-trivial writing task | + `writing-rules.md` + the client profile body | ~5,840 |
-| Non-trivial database-project task | + `database-rules.md` + `coding-rules.md` + the client profile body | ~6,625 |
-| Everything at once | + all three task modules + the client profile body | ~7,715 |
+| **Floor — every session** | entry files (`AGENTS.md` + `CLAUDE.md`) + `core-rules.md` + `client-profiles.md` index, imported | **~4,195** |
+| Trivial edit | *nothing* | ~4,195 |
+| Non-trivial coding task | + `coding-rules.md` + the client profile body | ~5,705 |
+| Non-trivial writing task | + `writing-rules.md` + the client profile body | ~5,815 |
+| Non-trivial database-project task | + `database-rules.md` + `coding-rules.md` + the client profile body | ~6,600 |
+| Everything at once | + all three task modules + the client profile body | ~7,690 |
 
 **The database row counts `coding-rules.md`** because migration and seed scripts are code, and that trigger fires on them. `database-rules.md` also defers query code to `coding-rules.md` §2 and query performance to §5.
 

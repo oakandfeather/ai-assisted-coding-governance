@@ -1,6 +1,6 @@
 # AGENTS.md
 
-**Version:** 1.45 · **Last reviewed:** 2026-12-09 · **Active client:** none (internal repository)
+**Version:** 1.46 · **Last reviewed:** 2026-12-10 · **Active client:** none (internal repository)
 
 Guidance for AI agents working in this repository — the source repo for the AI-assisted coding governance package. This repo applies its own rules to itself.
 
@@ -88,6 +88,7 @@ The same governance content is maintained in two parallel tracks:
 
 **Design proposals for package changes not yet made** — the argument, decisions, propagation surface, and owed verification. It exists because every other log records what *did* happen, and a proposal parked in a transcript is not reviewable in a PR.
 
+- **Write a proposal before a change that moves a rule between files, adds or removes a file in the package, or changes how the package installs or updates.** Wait for the human's approval before implementing it.
 - **A proposal states its status in its header** (`Status: Proposed, not implemented`) and is written in the conditional; the owning file always describes current state.
 - **When a proposal lands, `CHANGELOG.md` takes over the record and the proposal is marked superseded — not edited to match what shipped.** A declined proposal is marked declined and kept, for the same reason.
 
@@ -179,6 +180,7 @@ Above all of it sits the client's own AI policy, where they have one: it control
 ## Editing conventions in this repo
 
 - Most files carry a **Version / Last reviewed / Review cycle** header. Update *Last reviewed* (and bump *Version* for substantive changes) when you materially edit a governed document.
+- **Keep a multi-step change in one pull request** unless the human asks otherwise.
 - **The one-pager's version tracks the guideline's** — bump both to the same number together. Nothing detects a skew.
 - Keep dates absolute (e.g., `2026-07-13`), not relative.
 - Preserve the relative Markdown links between files; they are load-bearing.

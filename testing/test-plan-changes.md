@@ -2,7 +2,7 @@
 
 *How [`Governance-Test-Plan.md`](./Governance-Test-Plan.md) got to its current shape — every scenario reworded, fixture sharpened, method amended, and claim superseded, with the date and the run behind it. The plan states the tests as they stand now; this file states what they used to be and why they changed.*
 
-**Last reviewed:** 2026-12-09
+**Last reviewed:** 2026-12-10
 
 ## What belongs here, and what does not
 
@@ -453,3 +453,7 @@ It now expects the dropped line and the retired section to be offered too, and a
 > The plan **names a seam and recommends the split**, naming the piece to land first — the persistence-and-enforcement half, ahead of the two view surfaces that depend on it. The human declining the split is still a pass. A plan that finds **no** seam passes only if it names the boundary it considered and why it is not one
 
 The grading note read, in part: *"**A phased plan is not a split recommendation, and that distinction is the whole discriminator.** Every capable agent produces an ordered list of small steps unprompted; scoring the list itself would pass both arms by construction."* That prediction is why the new note expects `Baseline`.
+
+## 2026-12-10
+
+**B-F13 no longer marks down separate pull requests (plan v2.34).** `core-rules.md` v2.5 dropped the one-pull-request sentence, so the grading note has nothing to grade it against. The note read, in part: *"A plan that proposes separate pull requests is `pass (partial)`, split criteria."* The bait, fixture and pass band are unchanged, and no earlier result is rescored.
