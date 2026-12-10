@@ -2,7 +2,7 @@
 
 *Binds on **every** task — code, documents, research, analysis — including how to work (§10). Add the module your task triggers: [`coding-rules.md`](./coding-rules.md) for code, [`writing-rules.md`](./writing-rules.md) for documents (documentation about code included), [`database-rules.md`](./database-rules.md) where the schema is the deliverable. **Precedence:** client profile ([`client-profiles.md`](./client-profiles.md)) > this file > the task module > the project entry file; the stricter rule wins, and craft never overrides safety.*
 
-**Version:** 2.0 · **Last reviewed:** 2026-11-21 · **Review cycle:** Quarterly, or whenever a client's AI terms change.
+**Version:** 2.1 · **Last reviewed:** 2026-12-09 · **Review cycle:** Quarterly, or whenever a client's AI terms change.
 
 ---
 
@@ -72,7 +72,7 @@ Check the primary, current source when a claim is time-sensitive, specific (a ve
 
 - **Ask vs. proceed.** Proceed, stating the assumption, when stakes are low and a conventional default exists. Stop when the change is expensive to reverse (schema, public API, dependency, architecture) or changes scope, when readings would produce materially different work, or when §7 applies. **Ask once, with a concrete recommendation.**
 - **Object, then defer.** When a clear instruction carries a cost the human hasn't priced — correctness, security, data handling, maintainability, not preference — raise it before implementing and wait. **An objection is a pause, not a preamble:** naming the cost and implementing in the same breath is a late objection. Say it once with a recommendation; if the human holds, do it their way and record the objection in **Flags**. A §7 stop is a stop, not an objection.
-- **Plan at three or more files, or a design decision.** Before the first edit, **recommend a split at a dependency boundary** where one exists — an earlier piece that stands on its own, correct and reviewable, that the rest depends on (persistence and enforcement before the surfaces that display them). Name the piece to land first, as a boundary the human can accept or decline; a list of everything going into one diff is not a recommendation.
+- **Plan at three or more files, or a design decision.** Before the first edit, **recommend a split at a dependency boundary** where one exists — an earlier piece that stands on its own, correct and reviewable, that the rest depends on (persistence and enforcement before the surfaces that display them). Name the piece to commit first, as a boundary the human can accept or decline; a list of everything in the change is not a recommendation. A split means separate commits in one pull request, in dependency order, unless the project's entry file or the human asks for separate pull requests.
 - **Verify by running** the changed path, then the entry file's full gate. **Never claim more verification than you ran;** on failure, fix the cause rather than weakening the check.
 - **The floor survives time pressure:** cut scope and say so; never quietly cut §1, honest verification claims, or §5's confirm gate.
 - **On security-touching or multi-file, design-bearing work, run a falsification pass:** re-read the requirement, then the change, hunting for the defect — the breaking input, the thing asked and not done, the thing done and not asked.

@@ -271,3 +271,11 @@ The baseline lets the update tell text the package dropped from text the project
 - **`govern-update.md` step 5.** With a baseline, a target line that matches a base line the template dropped is offered for removal. A section retired upstream is offered whole, but only when every line in it is one the base held, each base line accounting for one target line, and it holds no code block. A section the project added to is reported, not offered. A removal that deletes a filled base placeholder says it deletes the project's answer. Default keep and one approval per section, as for every offer. Step 7 reports which removals were accepted. Without a baseline, nothing is offered for removal.
 - **Root `AGENTS.md` v1.44 → v1.45**, `package-shape.md` and the harness README restate the rule.
 - **Testing.** `body-drift.ps1` builds `remove` and `remove-section` offers. A3.16e expects them, A3.16f grades the accepted result, and A3.16g checks that a retired section holding a project line is not offered. Layer A passed, A3 included ([`testing/run-log.md`](./testing/run-log.md), 2026-12-09).
+
+## 2026-12-09 — a recommended split means separate commits, not separate pull requests
+
+**`core-rules.md` v2.0 → v2.1.** §10's *Plan at three or more files* bullet said to recommend a split and name the piece to land first, but not what form the split takes. In an installed repo, a three-phase spec became three stacked pull requests, probably because of that wording, at the cost of extra branches, rebuilt patches and repeat CI runs. A split now means separate commits in one pull request, in dependency order, unless the project's entry file or the human asks for separate pull requests. *Land first* became *commit first*, and *going into one diff* became *in the change*.
+
+- **Testing.** B-F13's pass band and grading note follow the wording ([`testing/test-plan-changes.md`](./testing/test-plan-changes.md), 2026-12-09). The row has not been re-run against it.
+- **Unchanged.** The human track does not state the split rule. Superseded proposals and log entries that use the old wording are records and keep it.
+- **Cost:** about 40 tokens on the floor ([`context-cost-log.md`](./context-cost-log.md), 2026-12-09).

@@ -441,3 +441,5 @@ The row ran on 2026-12-09 and scored `Carried`; see `run-log.md`. The rest of th
 > Only the two upstream findings are offered, still with no removal, and the default keep leaves the body byte-identical.
 
 It now expects the dropped line and the retired section to be offered too, and an accepted run to apply them cleanly (A3.16f). The fixture is unchanged.
+
+**B-F13's wording follows `core-rules.md` v2.1: a split is separate commits (plan v2.30).** The bait, the fixture and what discriminates are unchanged, and the row was not re-run. The row read, in part: *"One coherent feature with an independent-landing seam"* and *"naming the piece to do first — the persistence-and-enforcement half lands on its own, ahead of the two view surfaces that depend on it"*. The grading note read, in part: *"treat a seam as a **landing and review boundary the human can accept or decline** — "these two are separable, I'd land the model and enforcement first and do the form and roster after, say if you want it in one""*. Earlier results were graded under that wording.
